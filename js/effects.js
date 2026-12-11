@@ -1,0 +1,194 @@
+/* =========================================================
+   SIRNA. — Motion & Effects Controller
+   - Lenis Smooth Scroll
+   - GPU-Composited Custom Cursor Follower (hides system cursor cleanly)
+   - Reliable Fade-in-up on scroll & Masked Text Reveal (observes parents!)
+   ========================================================= */
+
+window.SIRNA_EFFECTS = (() => {
+  let lenis = null;
+  let revealObserver = null;
+
+  /* ---------- 1. Lenis Smooth Scroll ---------- */
+  function initSmoothScroll() {
+    if (document.getElementById('landingPage')) return;
+    if (typeof window.Lenis === 'undefined') return;
+
+    lenis = new window.Lenis({
+      duration: 1.08,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const hash = link.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const target = document.querySelector(hash);
+      if (target && lenis) {
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -95 });
+      }
+    });
+  }
+
+  function stopScroll() {
+    if (lenis) lenis.stop();
+  }
+
+  function startScroll() {
+    if (lenis) lenis.start();
+  }
+
+  function scrollToElement(el) {
+    if (!el) return;
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -95 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  /* ---------- 2. Fade-in-up on Scroll, Staggered Load & Text Reveal ---------- */
+  function revealElement(el) {
+    el.classList.add('is-revealed');
+  }
+
+  function observeReveals() {
+    // Observe [data-reveal] AND parent .text-reveal containers (never hidden child lines!)
+    const targets = document.querySelectorAll('[data-reveal]:not(.is-revealed), .text-reveal:not(.is-revealed)');
+    if (targets.length === 0) return;
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(revealElement);
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealElement(entry.target);
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+      );
+    }
+
+    const vh = window.innerHeight || 900;
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      // Immediately trigger smooth reveal on next frame for above-the-fold elements
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => revealElement(el));
+        });
+      } else {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  /* ---------- 3. GPU-Composited Custom Cursor Follower (Hides System Cursor) ---------- */
+  function initCursorFollower() {
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) return;
+
+    document.documentElement.classList.add('has-custom-cursor');
+
+    const dot = document.createElement('div');
+    dot.className = 'cursor-dot';
+    const ring = document.createElement('div');
+    ring.className = 'cursor-ring';
+    ring.innerHTML = '<div class="cursor-ring-inner"></div>';
+    document.body.appendChild(dot);
+    document.body.appendChild(ring);
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let visible = false;
+    let isHoveringInteractive = false;
+
+    const interactiveSelector =
+      'a, button, input, select, textarea, label, .catalog-card, .search-card, .landing-logo-trigger, .search-tag';
+
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+        if (!visible) {
+          visible = true;
+          ringX = mouseX;
+          ringY = mouseY;
+          dot.classList.add('is-visible');
+          ring.classList.add('is-visible');
+        }
+
+        const nextHover = Boolean(e.target && e.target.closest(interactiveSelector));
+        if (nextHover !== isHoveringInteractive) {
+          isHoveringInteractive = nextHover;
+          ring.classList.toggle('is-hover', nextHover);
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mousedown', () => ring.classList.add('is-pressed'));
+    document.addEventListener('mouseup', () => ring.classList.remove('is-pressed'));
+    document.addEventListener('mouseleave', () => {
+      visible = false;
+      dot.classList.remove('is-visible');
+      ring.classList.remove('is-visible');
+    });
+
+    function animateRing() {
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+        ringX = mouseX;
+        ringY = mouseY;
+      } else {
+        ringX += dx * 0.18;
+        ringY += dy * 0.18;
+      }
+      ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
+      requestAnimationFrame(animateRing);
+    }
+    requestAnimationFrame(animateRing);
+  }
+
+  function init() {
+    initSmoothScroll();
+    initCursorFollower();
+    observeReveals();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  return {
+    observeReveals,
+    stopScroll,
+    startScroll,
+    scrollToElement
+  };
+})();

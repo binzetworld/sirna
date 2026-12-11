@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sirna. — checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body class="page-checkout">
+  <main class="checkout-page">
+    <!-- Top Bar: Back Arrow + sirna. logo (links back to landing page) -->
+    <header class="checkout-topbar">
+      <button type="button" class="checkout-back-btn" id="checkoutBackBtn" aria-label="Go back">
+        <img src="Logo/arrow.svg" alt="Back" />
+      </button>
+      <a href="index.html" class="checkout-logo" aria-label="Return to sirna. landing page">
+        <img src="Logo/sirna.svg" alt="sirna." />
+      </a>
+    </header>
+
+    <div class="checkout-grid">
+      <!-- Left Column: Delivery, Shipping Method, Payment -->
+      <section aria-label="Checkout details" data-reveal>
+        <h1 class="checkout-section-title">
+          <span class="text-reveal"><span class="text-reveal-line">Delivery</span></span>
+        </h1>
+
+        <div class="checkout-form-stack">
+          <div class="field-box">
+            <select id="chkCountry">
+              <option value="Indonesia" selected>Indonesia</option>
+              <option value="Singapore">Singapore</option>
+              <option value="Malaysia">Malaysia</option>
+            </select>
+            <label for="chkCountry" class="field-label">Country/Region</label>
+            <img src="Logo/arrow.svg" alt="" class="field-arrow" />
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-box">
+              <input type="text" id="chkFirstName" placeholder=" " />
+              <label for="chkFirstName" class="field-label">First name (optional)</label>
+            </div>
+            <div class="field-box">
+              <input type="text" id="chkLastName" placeholder=" " />
+              <label for="chkLastName" class="field-label">Last name</label>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <input type="text" id="chkAddress" placeholder=" " />
+            <label for="chkAddress" class="field-label">Address</label>
+          </div>
+
+          <div class="field-box">
+            <input type="text" id="chkApartment" placeholder=" " />
+            <label for="chkApartment" class="field-label">Apartment, suite, etc (optional)</label>
+          </div>
+
+          <div class="field-box">
+            <input type="text" id="chkCity" placeholder=" " />
+            <label for="chkCity" class="field-label">City</label>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-box">
+              <input type="text" id="chkProvince" placeholder=" " />
+              <label for="chkProvince" class="field-label">Province</label>
+            </div>
+            <div class="field-box">
+              <input type="text" id="chkPostalCode" placeholder=" " />
+              <label for="chkPostalCode" class="field-label">Postal code</label>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <input type="tel" id="chkPhone" placeholder=" " />
+            <label for="chkPhone" class="field-label">Phone</label>
+          </div>
+
+          <label class="checkout-check-row">
+            <input type="checkbox" id="chkUseDefaultAddress" />
+            <span class="check-circle" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="2.5 6.2 5 8.7 9.6 3.5"></polyline>
+              </svg>
+            </span>
+            <span id="chkDefaultLabelText">Save this information for next time</span>
+          </label>
+        </div>
+
+        <!-- Shipping Method -->
+        <div class="checkout-block" data-reveal style="--stagger: 1;">
+          <h2 class="checkout-section-title">Shipping Method</h2>
+          <div class="radio-group-box">
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="shippingMethod" value="jnt" checked />
+                <span class="radio-dot"></span>
+                <span>
+                  <span class="radio-label-main">J&amp;T - EZ</span>
+                  <span class="radio-label-sub">3 to 4 business days</span>
+                </span>
+              </span>
+              <span class="radio-price">IDR 54,000</span>
+            </label>
+
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="shippingMethod" value="sicepat" />
+                <span class="radio-dot"></span>
+                <span>
+                  <span class="radio-label-main">SiCepat - Regular</span>
+                  <span class="radio-label-sub">4 to 5 business days</span>
+                </span>
+              </span>
+              <span class="radio-price">IDR 42,000</span>
+            </label>
+
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="shippingMethod" value="jne" />
+                <span class="radio-dot"></span>
+                <span>
+                  <span class="radio-label-main">JNE - Regular</span>
+                  <span class="radio-label-sub">3 to 4 business days</span>
+                </span>
+              </span>
+              <span class="radio-price">IDR 78,000</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Payment -->
+        <div class="checkout-block" data-reveal style="--stagger: 2;">
+          <h2 class="checkout-section-title">Payment</h2>
+          <div class="radio-group-box">
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="paymentMethod" value="paypal" />
+                <span class="radio-dot"></span>
+                <span class="radio-label-main">Paypal</span>
+              </span>
+              <span class="payment-badges">
+                <img src="Image/payment-paypal.svg" alt="PayPal" />
+              </span>
+            </label>
+
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="paymentMethod" value="qris" checked />
+                <span class="radio-dot"></span>
+                <span class="radio-label-main">QRIS</span>
+              </span>
+              <span class="payment-badges">
+                <img src="Image/payment-qris.svg" alt="QRIS" />
+              </span>
+            </label>
+
+            <label class="radio-option">
+              <span class="radio-option-left">
+                <input type="radio" name="paymentMethod" value="midtrans" />
+                <span class="radio-dot"></span>
+                <span class="radio-label-main">Midtrans</span>
+              </span>
+              <span class="payment-badges">
+                <img src="Image/payment-bni.svg" alt="BNI" />
+                <img src="Image/payment-gopay.svg" alt="GoPay" />
+                <span class="payment-more">+6</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Sticky Order Summary -->
+      <aside class="checkout-summary" aria-label="Order summary" data-reveal style="--stagger: 1;">
+        <div class="summary-items" id="summaryItems"></div>
+
+        <div class="discount-row">
+          <div class="field-box" style="height: 46px; flex: 1;">
+            <input type="text" id="discountCodeInput" placeholder=" " />
+            <label for="discountCodeInput" class="field-label">Discount code</label>
+          </div>
+          <button type="button" class="discount-apply-btn" id="applyDiscountBtn">Apply</button>
+        </div>
+        <p class="discount-feedback" id="discountFeedback"></p>
+
+        <div class="summary-totals">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <span id="summarySubtotal">IDR 0</span>
+          </div>
+          <div class="summary-line summary-line--discount" id="summaryDiscountLine" style="display: none;">
+            <span>Discount</span>
+            <span id="summaryDiscountVal">- IDR 0</span>
+          </div>
+          <div class="summary-line">
+            <span>Shipping</span>
+            <span id="summaryShipping">IDR 0</span>
+          </div>
+          <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <span id="summaryTotal">IDR 0</span>
+          </div>
+        </div>
+
+        <button type="button" class="pay-now-btn" id="payNowBtn">Pay now</button>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

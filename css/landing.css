@@ -1,0 +1,211 @@
+/* =========================================================
+   SIRNA. — Landing Page (Exact Video Hover Interaction)
+   Default: solid sirna. logo
+   Hover on logo: guide lines shoot in from top/bottom & left/right
+                  and logo transitions to crisp outline
+   Click on logo: enters home.html
+   ========================================================= */
+
+.landing-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: opacity 0.42s ease;
+}
+
+.landing-page.is-leaving {
+  opacity: 0;
+}
+
+.landing-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  animation: landingIntroFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+@keyframes landingIntroFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.landing-logo-trigger {
+  position: relative;
+  display: block;
+  width: min(446px, 72vw);
+  aspect-ratio: 1145 / 377;
+  cursor: pointer;
+  transform: scale(1);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.landing-logo-trigger:hover,
+.landing-logo-trigger:focus-visible,
+.landing-logo-trigger.is-hovered {
+  transform: scale(1.075);
+}
+
+/* Solid default logo & outlined hover logo */
+.landing-logo-solid,
+.landing-logo-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.landing-logo-solid {
+  opacity: 1;
+}
+
+.landing-logo-outline {
+  opacity: 0;
+}
+
+.landing-logo-trigger:hover .landing-logo-solid,
+.landing-logo-trigger:focus-visible .landing-logo-solid,
+.landing-logo-trigger.is-hovered .landing-logo-solid {
+  opacity: 0;
+}
+
+.landing-logo-trigger:hover .landing-logo-outline,
+.landing-logo-trigger:focus-visible .landing-logo-outline,
+.landing-logo-trigger.is-hovered .landing-logo-outline {
+  opacity: 1;
+}
+
+/* Architectural Guide Lines anchored to exact SVG glyph edges — delayed & smooth */
+.guide-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.guide-v {
+  position: absolute;
+  top: -100vh;
+  bottom: -100vh;
+  width: 1px;
+  background-color: var(--text);
+  transform: scaleY(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+}
+
+.guide-v--top {
+  transform-origin: top center;
+}
+
+.guide-v--bottom {
+  transform-origin: bottom center;
+}
+
+.guide-h {
+  position: absolute;
+  left: -100vw;
+  right: -100vw;
+  height: 1px;
+  background-color: var(--text);
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+}
+
+.guide-h--left {
+  transform-origin: left center;
+}
+
+.guide-h--right {
+  transform-origin: right center;
+}
+
+.guide-h--dot {
+  left: 94.4%;
+  right: -100vw;
+  transform-origin: right center;
+}
+
+.landing-logo-trigger:hover .guide-v,
+.landing-logo-trigger:focus-visible .guide-v,
+.landing-logo-trigger.is-hovered .guide-v {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.landing-logo-trigger:hover .guide-h,
+.landing-logo-trigger:focus-visible .guide-h,
+.landing-logo-trigger.is-hovered .guide-h {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Deliberate progressive stagger delays on hover-in */
+.landing-logo-trigger:hover .guide-v:nth-child(1),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(1) { transition-delay: 0.06s; }
+.landing-logo-trigger:hover .guide-v:nth-child(2),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(2) { transition-delay: 0.12s; }
+.landing-logo-trigger:hover .guide-v:nth-child(3),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(3) { transition-delay: 0.17s; }
+.landing-logo-trigger:hover .guide-v:nth-child(4),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(4) { transition-delay: 0.22s; }
+.landing-logo-trigger:hover .guide-v:nth-child(5),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(5) { transition-delay: 0.27s; }
+.landing-logo-trigger:hover .guide-v:nth-child(6),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(6) { transition-delay: 0.32s; }
+.landing-logo-trigger:hover .guide-v:nth-child(7),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(7) { transition-delay: 0.37s; }
+.landing-logo-trigger:hover .guide-v:nth-child(8),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(8) { transition-delay: 0.42s; }
+.landing-logo-trigger:hover .guide-v:nth-child(9),
+.landing-logo-trigger.is-hovered .guide-v:nth-child(9) { transition-delay: 0.47s; }
+
+.landing-logo-trigger:hover .guide-h:nth-child(10),
+.landing-logo-trigger.is-hovered .guide-h:nth-child(10) { transition-delay: 0.18s; }
+.landing-logo-trigger:hover .guide-h:nth-child(11),
+.landing-logo-trigger.is-hovered .guide-h:nth-child(11) { transition-delay: 0.28s; }
+.landing-logo-trigger:hover .guide-h:nth-child(12),
+.landing-logo-trigger.is-hovered .guide-h:nth-child(12) { transition-delay: 0.38s; }
+.landing-logo-trigger:hover .guide-h:nth-child(13),
+.landing-logo-trigger.is-hovered .guide-h:nth-child(13) { transition-delay: 0.44s; }
+
+.landing-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  opacity: 0;
+  animation: landingFooterFade 0.9s ease 0.45s forwards;
+}
+
+@keyframes landingFooterFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

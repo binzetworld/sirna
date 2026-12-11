@@ -1,0 +1,225 @@
+/* =========================================================
+   SIRNA. — Homepage & Catalog
+   - Hero directly displays Image/landingpage.png (quote + watermark baked in)
+   - Full-width edge-to-edge Marquee Tagline
+   - Shop catalog: smooth fade-in-up + hover PNG zoom & darker background
+   ========================================================= */
+
+.hero-section {
+  position: relative;
+  width: 100%;
+  margin-top: var(--nav-height);
+  height: calc(100vh - var(--nav-height) - 82px);
+  min-height: 460px;
+  overflow: hidden;
+  background-color: #D2D2D2;
+  background-image: url('../Image/landingpage.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  animation: heroReveal 0.85s var(--ease-out-expo) both;
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-scroll-cue {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.hero-scroll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.hero-scroll-btn:hover {
+  transform: translateY(6px);
+}
+
+.hero-scroll-btn img {
+  width: 34px;
+  height: 34px;
+}
+
+/* ================= FULL-WIDTH EDGE-TO-EDGE MARQUEE TAGLINE ================= */
+.marquee-band {
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid #E5E5E5;
+  border-bottom: 1px solid #E5E5E5;
+  background-color: var(--bg);
+  padding: 13px 0;
+  margin-bottom: 44px;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: sirnaMarquee 38s linear infinite;
+}
+
+.marquee-band:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 100vw;
+  justify-content: space-around;
+}
+
+.marquee-item {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  padding-right: 34px;
+  white-space: nowrap;
+}
+
+.marquee-sep {
+  color: var(--muted);
+  padding-right: 34px;
+  font-size: 12px;
+}
+
+@keyframes sirnaMarquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ================= CATALOG GRID (FADE-IN UP + HOVER ZOOM & DARKER BG) ================= */
+.catalog-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 40px 84px;
+  scroll-margin-top: calc(var(--nav-height) + 20px);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card-bg);
+  padding: 28px 22px 18px;
+  transition:
+    opacity 0.85s var(--ease-out-expo),
+    transform 0.85s var(--ease-out-expo),
+    background-color 0.3s ease;
+}
+
+/* Override reveal translate slightly deeper for smooth editorial fade-in-up */
+.catalog-card[data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition-delay: calc(var(--stagger, 0) * 85ms);
+}
+
+.catalog-card[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hover: darken background cleanly & zoom image smoothly */
+.catalog-card:hover {
+  background-color: #DCDCDC;
+}
+
+.catalog-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.catalog-card-media img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  transform: scale(1);
+  transition: transform 0.45s var(--ease-out-expo);
+  will-change: transform;
+}
+
+.catalog-card:hover .catalog-card-media img {
+  transform: scale(1.07);
+}
+
+.catalog-card-name {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.catalog-card-price {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+@media (max-width: 1180px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .catalog-section {
+    padding: 0 24px 72px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-section {
+    min-height: 360px;
+    height: 54vh;
+    aspect-ratio: auto;
+  }
+
+  .catalog-section {
+    padding: 0 16px 64px;
+  }
+
+  .catalog-card {
+    padding: 18px 14px 14px;
+  }
+
+  .catalog-card-name,
+  .catalog-card-price {
+    font-size: 14px;
+  }
+}

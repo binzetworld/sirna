@@ -1,0 +1,533 @@
+/* =========================================================
+   SIRNA. — Base Design System & Micro-Interactions
+   Desktop reference: 1440x1024
+   Palette: #FAFAFA bg, #111111 ink, #6B6B6B muted
+   Corners: 0px sharp, zero box-shadow, Geist -0.04em
+   ========================================================= */
+
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --card-bg: #EFEFEF;
+  --text: #111111;
+  --muted: #6B6B6B;
+  --border: #111111;
+  --border-light: #DFDFDF;
+  --nav-height: 95px;
+  --tracking: -0.04em;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: var(--tracking);
+  scrollbar-gutter: stable;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.page-landing {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}
+
+/* Hide native OS cursor cleanly when custom cursor follower is active */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+/* Lenis compatibility */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Brand identity: all-lowercase everywhere except Checkout */
+body:not(.page-checkout) {
+  text-transform: lowercase;
+}
+
+body:not(.page-checkout) input,
+body:not(.page-checkout) textarea {
+  text-transform: none;
+}
+
+body:not(.page-checkout) input::placeholder,
+body:not(.page-checkout) textarea::placeholder {
+  text-transform: lowercase;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ================= BUTTON INVERT MICRO-INTERACTION ================= */
+.btn-solid,
+.btn-outline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 400;
+  overflow: hidden;
+  transition: color 0.24s var(--ease-out-expo), background-color 0.24s var(--ease-out-expo), border-color 0.24s ease;
+}
+
+.btn-solid {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.btn-solid:hover:not(:disabled) {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--text);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.btn-solid:disabled,
+.btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-loading-arrow {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  animation: sirnaArrowNudge 0.55s ease-in-out infinite alternate;
+}
+
+.btn-solid:hover .btn-loading-arrow {
+  filter: invert(1);
+}
+
+@keyframes sirnaArrowNudge {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(4px); }
+}
+
+/* ================= UNDERLINE SLIDE MICRO-INTERACTION ================= */
+.underline-slide,
+.nav-underline-link {
+  position: relative;
+  display: inline-block;
+}
+
+.underline-slide::after,
+.nav-underline-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ease-out-expo);
+}
+
+.underline-slide:hover::after,
+.nav-underline-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ================= FLOATING-LABEL SHRINK INPUTS ================= */
+.field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  padding: 0 14px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.field-box--white {
+  background-color: var(--surface);
+}
+
+.field-box--readonly {
+  background-color: var(--bg);
+}
+
+.field-box input,
+.field-box select {
+  width: 100%;
+  height: 100%;
+  padding-top: 16px;
+  padding-bottom: 4px;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--text);
+  background: transparent;
+}
+
+.field-box select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 26px;
+  cursor: pointer;
+}
+
+.field-box .field-label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14.5px;
+  line-height: 1.15;
+  color: var(--muted);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    top 0.2s var(--ease-out-expo),
+    transform 0.2s var(--ease-out-expo),
+    font-size 0.2s var(--ease-out-expo),
+    color 0.2s ease;
+}
+
+.field-box input:focus ~ .field-label,
+.field-box input:not(:placeholder-shown) ~ .field-label,
+.field-box select ~ .field-label,
+.field-box--readonly .field-label,
+.field-box.has-value .field-label {
+  top: 7px;
+  transform: translateY(0);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.field-box .field-trailing {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  z-index: 2;
+}
+
+.field-box .field-trailing--underline {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.field-box .field-arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ================= FADE-IN UP ON SCROLL & STAGGERED LOAD ================= */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.78s var(--ease-out-expo),
+    transform 0.78s var(--ease-out-expo);
+  transition-delay: calc(var(--stagger, 0) * 70ms);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= TEXT REVEAL (OBSERVED ON PARENT .text-reveal) ================= */
+.text-reveal {
+  display: block;
+  overflow: hidden;
+}
+
+.text-reveal-line {
+  display: inline-block;
+  transform: translateY(105%);
+  opacity: 0;
+  transition:
+    transform 0.76s var(--ease-out-expo),
+    opacity 0.55s ease;
+  transition-delay: calc(var(--reveal-delay, 0) * 85ms);
+}
+
+.text-reveal.is-revealed .text-reveal-line,
+.is-revealed > .text-reveal-line,
+.text-reveal-line.is-revealed {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ================= GPU-COMPOSITED CUSTOM CURSOR FOLLOWER ================= */
+.cursor-dot,
+.cursor-ring {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, opacity;
+  mix-blend-mode: difference;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-dot,
+  .cursor-ring {
+    display: block;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background-color: #FFFFFF;
+    transition: opacity 0.2s ease;
+  }
+
+  .cursor-ring {
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    margin-top: -14px;
+    transition: opacity 0.2s ease;
+  }
+
+  .cursor-ring-inner {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #FFFFFF;
+    transform: scale(1);
+    transition: transform 0.24s var(--ease-out-expo), background-color 0.2s ease;
+  }
+
+  .cursor-dot.is-visible,
+  .cursor-ring.is-visible {
+    opacity: 1;
+  }
+
+  .cursor-ring.is-hover .cursor-ring-inner {
+    transform: scale(1.65);
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .cursor-ring.is-pressed .cursor-ring-inner {
+    transform: scale(0.8);
+  }
+}
+
+/* ================= SHARED MODALS (SMOOTH OPEN & CLOSE) ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.32);
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.26s ease, visibility 0.26s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 448px;
+  background-color: var(--surface);
+  padding: 36px 28px 30px;
+  position: relative;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: transform 0.3s var(--ease-out-expo), opacity 0.26s ease;
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.modal-panel--bordered {
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--text);
+  transition: opacity 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  opacity: 0.55;
+}
+
+.modal-title {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 22px;
+}
+
+/* ================= TOP-RIGHT TOAST ================= */
+.toast-container {
+  position: fixed;
+  top: calc(var(--nav-height) + 18px);
+  right: 40px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  background-color: var(--text);
+  color: var(--bg);
+  padding: 10px 20px;
+  font-size: 13.5px;
+  font-weight: 400;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= SHARED FOOTER ================= */
+.site-footer {
+  width: 100%;
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 76px;
+  }
+
+  .field-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .toast-container {
+    right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .text-reveal-line {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

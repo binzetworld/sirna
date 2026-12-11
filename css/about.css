@@ -1,0 +1,57 @@
+/* =========================================================
+   SIRNA. — About / Information Page (uses Image/about.png)
+   ========================================================= */
+
+.about-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: var(--nav-height);
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: url('../Image/about.png');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.about-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.about-asterisk {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 26px;
+  color: var(--text);
+}
+
+.about-manifesto {
+  max-width: 470px;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.about-page .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .about-manifesto {
+    font-size: 15px;
+    max-width: 340px;
+  }
+}

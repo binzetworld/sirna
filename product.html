@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sirna. — fana shirt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/product.css" />
+</head>
+<body>
+  <main class="product-page">
+    <div class="product-layout">
+      <!-- Left Column: Stacked Vertical Photos (x=190, width=485, gap=32) -->
+      <section class="product-gallery" id="productGallery" aria-label="Product photos"></section>
+
+      <!-- Right Column: Sticky Product Info (x=728) -->
+      <aside class="product-info">
+        <h1 class="product-title text-reveal" id="productTitle"><span class="text-reveal-line">fana shirt</span></h1>
+        <div class="product-price-row" data-reveal style="--stagger: 1;">
+          <span class="product-price" id="productPrice">IDR 238,000</span>
+          <span class="product-shipping">&mdash; shipping calculated at checkout</span>
+        </div>
+
+        <form class="product-form" id="productForm" onsubmit="return false;" data-reveal style="--stagger: 2;">
+          <button
+            type="button"
+            class="size-select-btn"
+            id="sizeSelectBtn"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span class="size-select-label" id="sizeSelectLabel">select size:</span>
+            <img src="Logo/arrow.svg" alt="" class="size-select-arrow" />
+          </button>
+
+          <div class="form-middle-slot">
+            <div class="qty-and-chart">
+              <div class="qty-stepper" aria-label="Quantity selector">
+                <button type="button" class="qty-btn" id="qtyDecrease" aria-label="Decrease quantity">-</button>
+                <span class="qty-value" id="qtyValue">1</span>
+                <button type="button" class="qty-btn" id="qtyIncrease" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="size-chart-link" id="sizeChartBtn">size chart</button>
+            </div>
+
+            <div class="size-dropdown-options" id="sizeDropdownOptions" role="listbox" aria-label="Select size"></div>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="btn-add-cart" id="addToCartBtn">add to cart</button>
+            <button type="button" class="btn-purchase" id="purchaseNowBtn">purchase now :D</button>
+          </div>
+
+          <p class="form-feedback" id="formFeedback" aria-live="polite"></p>
+        </form>
+
+        <div class="product-copy" data-reveal style="--stagger: 3;">
+          <section class="copy-block">
+            <h2 class="copy-heading">description</h2>
+            <p class="copy-description" id="productDescription"></p>
+          </section>
+
+          <section class="copy-block">
+            <h2 class="copy-heading">details</h2>
+            <ul class="copy-list" id="productDetails"></ul>
+          </section>
+
+          <section class="copy-block">
+            <h2 class="copy-heading">care instruction</h2>
+            <ul class="copy-list" id="productCare"></ul>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Size Chart Popup Modal -->
+  <div class="modal-backdrop" id="sizeChartModal" role="dialog" aria-modal="true" aria-labelledby="sizeChartTitle">
+    <div class="modal-panel modal-panel--bordered">
+      <button type="button" class="modal-close-btn" id="sizeChartClose" aria-label="Close size chart">&times;</button>
+      <h3 class="modal-title" id="sizeChartTitle" style="font-size: 20px;">size chart</h3>
+      <table class="size-table">
+        <thead id="sizeChartHead"></thead>
+        <tbody id="sizeChartBody"></tbody>
+      </table>
+      <p class="size-note">
+        measurements are taken flat in centimeters (cm). tolerance 1&ndash;2 cm due to washing process.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/product.js"></script>
+</body>
+</html>

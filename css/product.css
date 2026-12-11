@@ -1,0 +1,451 @@
+/* =========================================================
+   SIRNA. — Product Detail Page
+   Reference 1440x1024:
+   - Gallery: x=190, width=485px, vertical gap=32px
+   - Sticky info: x=728 (gap 53px), form=315px, copy=400px justified
+   ========================================================= */
+
+.product-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-top: 138px;
+  padding-bottom: 120px;
+}
+
+.product-layout {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* Left Gallery */
+.product-gallery {
+  margin-left: 190px;
+  width: 485px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.product-photo-frame {
+  width: 100%;
+  background-color: var(--card-bg);
+  overflow: hidden;
+}
+
+.product-photo-frame--cutout {
+  aspect-ratio: 485 / 606;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 28px;
+}
+
+.product-photo-frame--cutout img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-photo-frame--editorial img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Right Sticky Info */
+.product-info {
+  margin-left: 53px;
+  position: sticky;
+  top: 142px;
+  align-self: flex-start;
+  width: 400px;
+}
+
+.product-title {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.16;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.product-price-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.product-price {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.product-shipping {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Purchase Form (315px) */
+.product-form {
+  width: 315px;
+  margin-top: 28px;
+  position: relative;
+}
+
+.size-select-btn {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.size-select-btn.has-value {
+  color: var(--text);
+}
+
+.size-select-btn:hover {
+  background-color: #F1F1F1;
+}
+
+.size-select-arrow {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.2s var(--ease-out-expo);
+}
+
+.size-select-btn.is-open .size-select-arrow {
+  transform: rotate(180deg);
+}
+
+/* Middle Slot: Stepper + Size Chart OR Size Dropdown Grid */
+.form-middle-slot {
+  position: relative;
+  margin-top: 12px;
+  height: 44px;
+  width: 100%;
+}
+
+.qty-and-chart {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 44px;
+}
+
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  width: 106px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.qty-btn {
+  width: 34px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text);
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.qty-btn:hover:not(:disabled) {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.qty-btn:disabled {
+  color: #B8B8B8;
+  cursor: not-allowed;
+}
+
+.qty-value {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  color: var(--text);
+  user-select: none;
+}
+
+.size-chart-link {
+  position: relative;
+  font-size: 14px;
+  color: var(--text);
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.size-chart-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--text);
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ease-out-expo);
+}
+
+.size-chart-link:hover::after {
+  transform: scaleX(0);
+  transform-origin: right center;
+}
+
+.size-dropdown-options {
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  background-color: var(--bg);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  z-index: 12;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.26s var(--ease-out-expo),
+    transform 0.26s var(--ease-out-expo),
+    visibility 0.26s ease;
+}
+
+.size-dropdown-options.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.size-option-btn {
+  height: 44px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.26s var(--ease-out-expo),
+    transform 0.26s var(--ease-out-expo),
+    background-color 0.18s var(--ease-out-expo),
+    color 0.18s var(--ease-out-expo);
+}
+
+.size-dropdown-options.is-open .size-option-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.size-dropdown-options.is-open .size-option-btn:nth-child(1) { transition-delay: 0.02s; }
+.size-dropdown-options.is-open .size-option-btn:nth-child(2) { transition-delay: 0.05s; }
+.size-dropdown-options.is-open .size-option-btn:nth-child(3) { transition-delay: 0.08s; }
+.size-dropdown-options.is-open .size-option-btn:nth-child(4) { transition-delay: 0.11s; }
+
+.size-option-btn:hover,
+.size-option-btn.is-selected {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+/* Action Buttons — Button Invert */
+.action-buttons {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+}
+
+.btn-add-cart {
+  width: 128px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  font-size: 14.5px;
+  transition: background-color 0.24s var(--ease-out-expo), color 0.24s var(--ease-out-expo);
+}
+
+.btn-add-cart:hover {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.btn-purchase {
+  flex: 1;
+  height: 44px;
+  border: 1px solid var(--border);
+  background-color: var(--text);
+  color: var(--bg);
+  font-size: 14.5px;
+  transition: background-color 0.24s var(--ease-out-expo), color 0.24s var(--ease-out-expo);
+}
+
+.btn-purchase:hover {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.form-feedback {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.form-feedback.is-error {
+  color: var(--text);
+}
+
+/* Product Copy (width 400px, justified description) */
+.product-copy {
+  width: 400px;
+  margin-top: 22px;
+}
+
+.copy-block + .copy-block {
+  margin-top: 24px;
+}
+
+.copy-heading {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.copy-description {
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--text);
+  text-align: justify;
+}
+
+.copy-list {
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Size Chart Table inside Modal */
+.size-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.size-table th,
+.size-table td {
+  border: 1px solid var(--border);
+  padding: 10px 8px;
+  text-align: center;
+  font-weight: 400;
+}
+
+.size-table th {
+  background-color: #EFEFEF;
+  color: var(--text);
+}
+
+.size-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1320px) {
+  .product-gallery {
+    margin-left: clamp(32px, 8vw, 190px);
+    width: clamp(360px, 34vw, 485px);
+  }
+
+  .product-info {
+    margin-left: clamp(28px, 3.8vw, 53px);
+    width: min(400px, calc(100% - 32px));
+  }
+}
+
+@media (max-width: 960px) {
+  .product-gallery {
+    margin-left: 24px;
+    width: 46%;
+  }
+
+  .product-info {
+    margin-left: 28px;
+    margin-right: 24px;
+    flex: 1;
+    width: auto;
+    max-width: 400px;
+  }
+
+  .product-form,
+  .product-copy {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-page {
+    padding-top: calc(var(--nav-height) + 16px);
+    padding-bottom: 96px;
+  }
+
+  .product-layout {
+    flex-direction: column;
+  }
+
+  .product-gallery {
+    margin-left: 0;
+    width: 100%;
+    padding: 0 20px;
+    gap: 16px;
+  }
+
+  .product-info {
+    position: static;
+    margin: 28px 0 0 0;
+    padding: 0 20px;
+    width: 100%;
+    max-width: none;
+  }
+
+  .product-form,
+  .product-copy {
+    width: 100%;
+    max-width: none;
+  }
+
+  .btn-add-cart {
+    width: 42%;
+  }
+}

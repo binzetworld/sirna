@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sirna. — home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body>
+  <main>
+    <!-- Hero Banner (Image/landingpage.png already includes quote & watermark) -->
+    <section class="hero-section" aria-label="sirna. featured banner"></section>
+
+    <!-- Down Arrow Scroll Cue -->
+    <div class="hero-scroll-cue">
+      <button type="button" class="hero-scroll-btn" id="scrollToShopBtn" aria-label="Scroll to shop">
+        <img src="Logo/arrow.svg" alt="" />
+      </button>
+    </div>
+
+    <!-- Full-Width Edge-to-Edge Marquee Tagline -->
+    <div class="marquee-band" aria-label="sirna. tagline">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-item">sirna.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">erase the old. rebuild anew.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">not just clothing. it is the shift.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sharper. truer. better.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sirna.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">erase the old. rebuild anew.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">not just clothing. it is the shift.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sharper. truer. better.</span><span class="marquee-sep">&mdash;</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span class="marquee-item">sirna.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">erase the old. rebuild anew.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">not just clothing. it is the shift.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sharper. truer. better.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sirna.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">erase the old. rebuild anew.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">not just clothing. it is the shift.</span><span class="marquee-sep">&mdash;</span>
+          <span class="marquee-item">sharper. truer. better.</span><span class="marquee-sep">&mdash;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8-Product Catalog Grid -->
+    <section class="catalog-section" id="shop" aria-label="Product catalog">
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    sirna &copy; 2026. all right reserved
+  </footer>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

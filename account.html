@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sirna. — my account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/account.css" />
+</head>
+<body>
+  <main class="account-page">
+    <div class="account-grid">
+      <!-- Left Sidebar -->
+      <aside aria-label="Account navigation" data-reveal>
+        <h1 class="account-sidebar-title">
+          <span class="text-reveal"><span class="text-reveal-line">my account</span></span>
+        </h1>
+        <nav class="account-nav">
+          <button type="button" class="account-tab-btn is-active" data-account-tab="profile" id="sidebarUserName">profile</button>
+          <button type="button" class="account-tab-btn" data-account-tab="orders">order history</button>
+          <button type="button" class="account-tab-btn" data-account-tab="address">manage address</button>
+        </nav>
+        <button type="button" class="signout-btn" id="signOutBtn">sign out</button>
+      </aside>
+
+      <!-- Right Content Area -->
+      <section data-reveal style="--stagger: 1;">
+        <!-- Profile Panel -->
+        <div class="account-panel is-active" data-account-panel="profile">
+          <h2 class="account-panel-title">profile</h2>
+          <div class="profile-fields">
+            <div class="field-box field-box--readonly">
+              <input type="text" id="profileFirstName" placeholder=" " readonly />
+              <label for="profileFirstName" class="field-label">first name</label>
+            </div>
+            <div class="field-box field-box--readonly">
+              <input type="text" id="profileLastName" placeholder=" " readonly />
+              <label for="profileLastName" class="field-label">last name</label>
+            </div>
+            <div class="field-box field-box--readonly">
+              <input type="email" id="profileEmail" placeholder=" " readonly />
+              <label for="profileEmail" class="field-label">email address</label>
+            </div>
+            <div class="field-box field-box--readonly">
+              <input type="text" id="profilePassword" placeholder=" " readonly />
+              <label for="profilePassword" class="field-label">password</label>
+              <button type="button" class="field-trailing field-trailing--underline" id="openChangePasswordBtn">change password</button>
+            </div>
+          </div>
+          <button type="button" class="btn-solid btn-full" id="openEditProfileBtn">edit profile</button>
+        </div>
+
+        <!-- Order History Panel -->
+        <div class="account-panel" data-account-panel="orders">
+          <h2 class="account-panel-title">order history</h2>
+          <div class="order-list" id="orderList"></div>
+        </div>
+
+        <!-- Manage Address Panel -->
+        <div class="account-panel" data-account-panel="address">
+          <h2 class="account-panel-title">manage address</h2>
+          <div class="address-list" id="addressList"></div>
+          <div class="address-actions-stack">
+            <button type="button" class="btn-solid btn-full" id="openEditAddressBtn">edit address</button>
+            <button type="button" class="btn-outline btn-full" id="openAddAddressBtn">add new address</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="editProfileModal" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" data-close-modal="editProfileModal" aria-label="Close edit profile">&times;</button>
+      <h2 class="modal-title" id="editProfileTitle">edit profile</h2>
+      <form class="modal-form-stack" id="editProfileForm">
+        <div class="field-box field-box--white">
+          <input type="text" id="editFirstName" placeholder=" " required />
+          <label for="editFirstName" class="field-label">first name</label>
+        </div>
+        <div class="field-box field-box--white">
+          <input type="text" id="editLastName" placeholder=" " required />
+          <label for="editLastName" class="field-label">last name</label>
+        </div>
+        <div class="modal-submit-wrap">
+          <button type="submit" class="btn-solid btn-full" id="saveProfileBtn">save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-backdrop" id="changePasswordModal" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" data-close-modal="changePasswordModal" aria-label="Close change password">&times;</button>
+      <h2 class="modal-title" id="changePasswordTitle">change password</h2>
+      <form class="modal-form-stack" id="changePasswordForm">
+        <div class="field-box field-box--white">
+          <input type="password" id="newPassword" placeholder=" " required />
+          <label for="newPassword" class="field-label">new password</label>
+        </div>
+        <div class="field-box field-box--white">
+          <input type="password" id="retypeNewPassword" placeholder=" " required />
+          <label for="retypeNewPassword" class="field-label">retype new password</label>
+          <button type="button" class="field-trailing" data-toggle-password="retypeNewPassword">show</button>
+        </div>
+        <div class="modal-submit-wrap">
+          <button type="submit" class="btn-solid btn-full" id="savePasswordBtn">save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit / Add Address Modal -->
+  <div class="modal-backdrop" id="addressModal" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" data-close-modal="addressModal" aria-label="Close address form">&times;</button>
+      <h2 class="modal-title" id="addressModalTitle">add new address</h2>
+      <form class="modal-form-stack" id="addressForm">
+        <div class="field-box field-box--white">
+          <select id="addrCountry">
+            <option value="Indonesia">Indonesia</option>
+            <option value="Singapore">Singapore</option>
+            <option value="Malaysia">Malaysia</option>
+          </select>
+          <label for="addrCountry" class="field-label">country/region</label>
+          <img src="Logo/arrow.svg" alt="" class="field-arrow" />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-box field-box--white">
+            <input type="text" id="addrFirstName" placeholder=" " required />
+            <label for="addrFirstName" class="field-label">first name</label>
+          </div>
+          <div class="field-box field-box--white">
+            <input type="text" id="addrLastName" placeholder=" " required />
+            <label for="addrLastName" class="field-label">last name</label>
+          </div>
+        </div>
+
+        <div class="field-box field-box--white">
+          <input type="text" id="addrStreet" placeholder=" " required />
+          <label for="addrStreet" class="field-label">address</label>
+        </div>
+
+        <div class="field-box field-box--white">
+          <input type="text" id="addrApartment" placeholder=" " />
+          <label for="addrApartment" class="field-label">apartment, suite, etc (optional)</label>
+        </div>
+
+        <div class="field-box field-box--white">
+          <input type="text" id="addrCity" placeholder=" " required />
+          <label for="addrCity" class="field-label">city</label>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-box field-box--white">
+            <input type="text" id="addrProvince" placeholder=" " required />
+            <label for="addrProvince" class="field-label">province</label>
+          </div>
+          <div class="field-box field-box--white">
+            <input type="text" id="addrPostal" placeholder=" " required />
+            <label for="addrPostal" class="field-label">postal code</label>
+          </div>
+        </div>
+
+        <div class="field-box field-box--white">
+          <input type="tel" id="addrPhone" placeholder=" " required />
+          <label for="addrPhone" class="field-label">phone</label>
+        </div>
+
+        <div class="modal-submit-wrap">
+          <button type="submit" class="btn-solid btn-full" id="saveAddressBtn">save address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>
