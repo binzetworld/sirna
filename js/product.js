@@ -42,6 +42,11 @@
     .map((line) => `<li>${line}</li>`)
     .join('');
 
+  const creditEl = document.getElementById('productCredit');
+  if (creditEl) {
+    creditEl.textContent = product.credit || '';
+  }
+
   // Populate Size Options (S/M/L/XL for tops, 30/32/34/36 for bottoms)
   const sizeDropdownOptions = document.getElementById('sizeDropdownOptions');
   sizeDropdownOptions.innerHTML = product.sizes

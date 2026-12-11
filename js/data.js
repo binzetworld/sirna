@@ -30,6 +30,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'reude',
       defaultQty: 1
     },
     {
@@ -57,6 +58,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'reude',
       defaultQty: 1
     },
     {
@@ -84,6 +86,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'reude',
       defaultQty: 1
     },
     {
@@ -111,6 +114,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'roomforair',
       defaultQty: 1
     },
     {
@@ -137,6 +141,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'reude',
       defaultQty: 1
     },
     {
@@ -164,6 +169,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'reude',
       defaultQty: 1
     },
     {
@@ -191,6 +197,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'amigos de nimes',
       defaultQty: 1
     },
     {
@@ -217,6 +224,7 @@ window.SIRNA_DATA = {
         'wash separately before use',
         'do not bleach'
       ],
+      credit: 'roomforair',
       defaultQty: 1
     }
   ],

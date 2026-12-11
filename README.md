@@ -169,6 +169,16 @@ Tested for modern evergreen browsers supporting CSS Grid, `backdrop-filter`, `sc
 
 ---
 
+## Image Credits
+
+Product stock & lookbook photography used for concept demonstration is credited to their respective original brands:
+
+- **reude** — `tee white`, `tee black`, `longsleeve white`, `longsleeve black`, `nirwana pleated pants`
+- **amigos de nimes** — `senja wide jeans`
+- **roomforair** — `fana shirt`, `relik shirt`
+
+---
+
 ## License
 
 `sirna © 2026. all right reserved.`
