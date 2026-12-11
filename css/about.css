@@ -1,5 +1,5 @@
 /* =========================================================
-   SIRNA. — About / Information Page (uses Image/about.png)
+   SIRNA. â€” About / Information Page (uses Image/about.png)
    ========================================================= */
 
 .about-page {
@@ -11,7 +11,7 @@
   padding-top: var(--nav-height);
   overflow: hidden;
   background-color: var(--bg);
-  background-image: url('../Image/about.png');
+  background-image: url('../images/about.png');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;

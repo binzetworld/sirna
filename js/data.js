@@ -1,5 +1,5 @@
 /* =========================================================
-   SIRNA. — Product Catalog & Clean Default Data
+   SIRNA. â€” Product Catalog & Clean Default Data
    All flat-lay product cards use transparent PNGs from Image/
    All products default to qty 1; user/cart/address/orders start empty
    ========================================================= */
@@ -12,12 +12,12 @@ window.SIRNA_DATA = {
       price: 78000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/tee-white-flat.png',
-      hoverImage: 'Image/tee-white-model-2.jpg',
+      thumbnail: 'images/tee-white-flat.png',
+      hoverImage: 'images/tee-white-model-2.jpg',
       images: [
-        { src: 'Image/tee-white-flat.png', isCutout: true, alt: 'tee white flat view' },
-        { src: 'Image/tee-white-model-1.jpg', isCutout: false, alt: 'tee white collar detail' },
-        { src: 'Image/tee-white-model-2.jpg', isCutout: false, alt: 'tee white worn by model' }
+        { src: 'images/tee-white-flat.png', isCutout: true, alt: 'tee white flat view' },
+        { src: 'images/tee-white-model-1.jpg', isCutout: false, alt: 'tee white collar detail' },
+        { src: 'images/tee-white-model-2.jpg', isCutout: false, alt: 'tee white worn by model' }
       ],
       description:
         'a clean short-sleeve tee in crisp white, cut with a relaxed boxy shape and softly dropped shoulders. finished with twin metal eyelets at the neckline, a ribbed crew collar, and a straight hem for an effortless everyday silhouette.',
@@ -38,12 +38,12 @@ window.SIRNA_DATA = {
       price: 108000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/longsleeve-white-flat.png',
-      hoverImage: 'Image/longsleeve-white-model-1.jpeg',
+      thumbnail: 'images/longsleeve-white-flat.png',
+      hoverImage: 'images/longsleeve-white-model-1.jpeg',
       images: [
-        { src: 'Image/longsleeve-white-flat.png', isCutout: true, alt: 'longsleeve white flat view' },
-        { src: 'Image/longsleeve-white-model-1.jpeg', isCutout: false, alt: 'longsleeve white front model' },
-        { src: 'Image/longsleeve-white-model-2.jpeg', isCutout: false, alt: 'longsleeve white side model' }
+        { src: 'images/longsleeve-white-flat.png', isCutout: true, alt: 'longsleeve white flat view' },
+        { src: 'images/longsleeve-white-model-1.jpeg', isCutout: false, alt: 'longsleeve white front model' },
+        { src: 'images/longsleeve-white-model-2.jpeg', isCutout: false, alt: 'longsleeve white side model' }
       ],
       description:
         'a raw-edged long-sleeve top in white, cut with clean raglan sleeves and exposed seam detailing along the shoulders. finished with a v-shaped neck insert, a small embroidered emblem at the chest, and an unfinished hem for an effortless everyday silhouette.',
@@ -65,12 +65,12 @@ window.SIRNA_DATA = {
       price: 328000,
       category: 'bottom',
       sizes: ['30', '32', '34', '36'],
-      thumbnail: 'Image/nirwana-pleated-pants-flat.png',
-      hoverImage: 'Image/nirwana-pleated-pants-model-1.jpg',
+      thumbnail: 'images/nirwana-pleated-pants-flat.png',
+      hoverImage: 'images/nirwana-pleated-pants-model-1.jpg',
       images: [
-        { src: 'Image/nirwana-pleated-pants-flat.png', isCutout: true, alt: 'nirwana pleated pants flat view' },
-        { src: 'Image/nirwana-pleated-pants-model-1.jpg', isCutout: false, alt: 'nirwana pleated pants front model' },
-        { src: 'Image/nirwana-pleated-pants-model-2.jpg', isCutout: false, alt: 'nirwana pleated pants side model' }
+        { src: 'images/nirwana-pleated-pants-flat.png', isCutout: true, alt: 'nirwana pleated pants flat view' },
+        { src: 'images/nirwana-pleated-pants-model-1.jpg', isCutout: false, alt: 'nirwana pleated pants front model' },
+        { src: 'images/nirwana-pleated-pants-model-2.jpg', isCutout: false, alt: 'nirwana pleated pants side model' }
       ],
       description:
         'a tailored wide-leg pant in solid black, cut from a refined semi-wool fabric with sharp front pleats that run the full length of the leg. designed with a high waist, a concealed front fastening finished with a small metal emblem, and a straight, cropped hem for an effortless everyday silhouette.',
@@ -92,12 +92,12 @@ window.SIRNA_DATA = {
       price: 238000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/fana-shirt-flat.png',
-      hoverImage: 'Image/fana-shirt-model-1.jpg',
+      thumbnail: 'images/fana-shirt-flat.png',
+      hoverImage: 'images/fana-shirt-model-1.jpg',
       images: [
-        { src: 'Image/fana-shirt-flat.png', isCutout: true, alt: 'fana shirt flat view' },
-        { src: 'Image/fana-shirt-model-1.jpg', isCutout: false, alt: 'fana shirt front model' },
-        { src: 'Image/fana-shirt-model-2.jpg', isCutout: false, alt: 'fana shirt full lookbook' }
+        { src: 'images/fana-shirt-flat.png', isCutout: true, alt: 'fana shirt flat view' },
+        { src: 'images/fana-shirt-model-1.jpg', isCutout: false, alt: 'fana shirt front model' },
+        { src: 'images/fana-shirt-model-2.jpg', isCutout: false, alt: 'fana shirt full lookbook' }
       ],
       description:
         'a structured long-sleeve overshirt in washed charcoal, finished with subtle distressed strokes across the fabric. designed with a clean concealed placket, a single slanted chest pocket, and a straight hem for an effortless everyday silhouette.',
@@ -119,12 +119,12 @@ window.SIRNA_DATA = {
       price: 78000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/tee-black-flat.png',
-      hoverImage: 'Image/tee-black-model-1.jpg',
+      thumbnail: 'images/tee-black-flat.png',
+      hoverImage: 'images/tee-black-model-1.jpg',
       images: [
-        { src: 'Image/tee-black-flat.png', isCutout: true, alt: 'tee black flat view' },
-        { src: 'Image/tee-black-model-1.jpg', isCutout: false, alt: 'tee black front model' },
-        { src: 'Image/tee-black-model-2.jpg', isCutout: false, alt: 'tee black full lookbook' }
+        { src: 'images/tee-black-flat.png', isCutout: true, alt: 'tee black flat view' },
+        { src: 'images/tee-black-model-1.jpg', isCutout: false, alt: 'tee black front model' },
+        { src: 'images/tee-black-model-2.jpg', isCutout: false, alt: 'tee black full lookbook' }
       ],
       description:
         'a clean short-sleeve tee in charcoal, cut with a slim, body-skimming fit and softly defined shoulders. finished with twin metal eyelets at the neckline, a ribbed crew collar, and a straight hem for an effortless everyday silhouette.',
@@ -145,12 +145,12 @@ window.SIRNA_DATA = {
       price: 108000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/longsleeve-black-flat.png',
-      hoverImage: 'Image/longsleeve-black-model-1.jpg',
+      thumbnail: 'images/longsleeve-black-flat.png',
+      hoverImage: 'images/longsleeve-black-model-1.jpg',
       images: [
-        { src: 'Image/longsleeve-black-flat.png', isCutout: true, alt: 'longsleeve black flat view' },
-        { src: 'Image/longsleeve-black-model-1.jpg', isCutout: false, alt: 'longsleeve black front model' },
-        { src: 'Image/longsleeve-black-model-2.jpg', isCutout: false, alt: 'longsleeve black side model' }
+        { src: 'images/longsleeve-black-flat.png', isCutout: true, alt: 'longsleeve black flat view' },
+        { src: 'images/longsleeve-black-model-1.jpg', isCutout: false, alt: 'longsleeve black front model' },
+        { src: 'images/longsleeve-black-model-2.jpg', isCutout: false, alt: 'longsleeve black side model' }
       ],
       description:
         'a raw-edged long-sleeve top in charcoal, cut with clean raglan sleeves and exposed seam detailing along the shoulders. finished with a v-shaped neck insert, a small embroidered emblem at the chest, and an unfinished hem for an effortless everyday silhouette.',
@@ -172,12 +172,12 @@ window.SIRNA_DATA = {
       price: 298000,
       category: 'bottom',
       sizes: ['30', '32', '34', '36'],
-      thumbnail: 'Image/senja-wide-jeans-flat.png',
-      hoverImage: 'Image/senja-wide-jeans-model-1.jpg',
+      thumbnail: 'images/senja-wide-jeans-flat.png',
+      hoverImage: 'images/senja-wide-jeans-model-1.jpg',
       images: [
-        { src: 'Image/senja-wide-jeans-flat.png', isCutout: true, alt: 'senja wide jeans flat view' },
-        { src: 'Image/senja-wide-jeans-model-1.jpg', isCutout: false, alt: 'senja wide jeans front model' },
-        { src: 'Image/senja-wide-jeans-model-2.jpg', isCutout: false, alt: 'senja wide jeans back model' }
+        { src: 'images/senja-wide-jeans-flat.png', isCutout: true, alt: 'senja wide jeans flat view' },
+        { src: 'images/senja-wide-jeans-model-1.jpg', isCutout: false, alt: 'senja wide jeans front model' },
+        { src: 'images/senja-wide-jeans-model-2.jpg', isCutout: false, alt: 'senja wide jeans back model' }
       ],
       description:
         'a relaxed wide-leg jean in a light faded blue wash, finished with soft whiskering and natural fading across the thigh and knee. designed with a classic five-pocket build, a custom leather label, a metal tack button, and a straight, full-length hem for an effortless everyday silhouette.',
@@ -199,12 +199,12 @@ window.SIRNA_DATA = {
       price: 268000,
       category: 'top',
       sizes: ['S', 'M', 'L', 'XL'],
-      thumbnail: 'Image/relik-shirt-flat.png',
-      hoverImage: 'Image/relik-shirt-model-1.jpg',
+      thumbnail: 'images/relik-shirt-flat.png',
+      hoverImage: 'images/relik-shirt-model-1.jpg',
       images: [
-        { src: 'Image/relik-shirt-flat.png', isCutout: true, alt: 'relik shirt flat view' },
-        { src: 'Image/relik-shirt-model-1.jpg', isCutout: false, alt: 'relik shirt front model' },
-        { src: 'Image/relik-shirt-model-2.jpg', isCutout: false, alt: 'relik shirt full lookbook' }
+        { src: 'images/relik-shirt-flat.png', isCutout: true, alt: 'relik shirt flat view' },
+        { src: 'images/relik-shirt-model-1.jpg', isCutout: false, alt: 'relik shirt front model' },
+        { src: 'images/relik-shirt-model-2.jpg', isCutout: false, alt: 'relik shirt full lookbook' }
       ],
       description:
         'a minimal longsleeve overshirt in deep black, cut with clean structural lines and a softly tailored collar. designed with an asymmetrical front closure, subtle seam detailing along the body, and a gently curved hem for a sharp yet effortless everyday silhouette.',

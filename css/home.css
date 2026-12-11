@@ -1,5 +1,5 @@
 /* =========================================================
-   SIRNA. — Homepage & Catalog
+   SIRNA. â€” Homepage & Catalog
    - Hero directly displays Image/landingpage.png (quote + watermark baked in)
    - Full-width edge-to-edge Marquee Tagline
    - Shop catalog: smooth fade-in-up + hover PNG zoom & darker background
@@ -13,7 +13,7 @@
   min-height: 460px;
   overflow: hidden;
   background-color: #D2D2D2;
-  background-image: url('../Image/landingpage.png');
+  background-image: url('../images/landingpage.png');
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
