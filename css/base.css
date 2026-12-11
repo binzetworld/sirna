@@ -72,7 +72,7 @@ body {
   line-height: 1.45;
 }
 
-/* Brand identity: all-lowercase everywhere except Checkout */
+/* Brand identity: all-lowercase everywhere except Checkout & IDR currency */
 body:not(.page-checkout) {
   text-transform: lowercase;
 }
@@ -85,6 +85,17 @@ body:not(.page-checkout) textarea {
 body:not(.page-checkout) input::placeholder,
 body:not(.page-checkout) textarea::placeholder {
   text-transform: lowercase;
+}
+
+.product-price,
+.catalog-card-price,
+.search-card-price,
+.cart-item-price,
+.cart-subtotal-value,
+.order-price,
+.summary-item-price,
+.radio-price {
+  text-transform: uppercase;
 }
 
 button,
