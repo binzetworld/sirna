@@ -183,10 +183,27 @@ window.SIRNA_UI = (() => {
     window.addEventListener('sirna:state-change', () => {
       updateNavbarCartBadges();
       renderCartDrawer();
-      document.querySelectorAll('[data-account-link]').forEach((a) => {
-        a.setAttribute('href', getAccountHref());
-      });
+      if (!(window.SIRNA_SUPABASE && window.SIRNA_SUPABASE.isConfigured)) {
+        document.querySelectorAll('[data-account-link]').forEach((a) => {
+          a.setAttribute('href', getAccountHref());
+        });
+      }
     });
+
+    // Keep navbar account link synchronized with Supabase Auth session
+    if (window.SIRNA_SUPABASE && window.SIRNA_SUPABASE.isConfigured) {
+      const syncAuthLinks = (isSignedIn) => {
+        const href = isSignedIn ? 'account.html' : 'login.html';
+        document.querySelectorAll('[data-account-link]').forEach((a) => {
+          a.setAttribute('href', href);
+        });
+      };
+
+      window.SIRNA_SUPABASE.getSession().then((session) => syncAuthLinks(Boolean(session && session.user)));
+      window.SIRNA_SUPABASE.client.auth.onAuthStateChange((_event, session) => {
+        syncAuthLinks(Boolean(session && session.user));
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

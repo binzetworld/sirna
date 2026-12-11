@@ -1,15 +1,32 @@
 /* =========================================================
    SIRNA. — Account Dashboard Controller
-   Redirects to login.html naturally if not signed in
-   Empty addresses & orders start cleanly until user adds/orders
+   Connected to Supabase (profiles, addresses, orders, auth)
+   with automatic local fallback when unconfigured
    ========================================================= */
 
-(() => {
+(async () => {
   const store = window.SIRNA_STORE;
-  const initialState = store.load();
-  if (!initialState.user || !initialState.user.isLoggedIn) {
-    window.location.href = 'login.html';
-    return;
+  const sb = window.SIRNA_SUPABASE;
+  const useSupabase = Boolean(sb && sb.isConfigured);
+
+  let currentUser = null;
+  let currentProfile = null;
+  let currentAddresses = [];
+  let currentOrders = [];
+
+  if (useSupabase) {
+    const session = await sb.getSession();
+    if (!session || !session.user) {
+      window.location.href = 'login.html';
+      return;
+    }
+    currentUser = session.user;
+  } else {
+    const initialState = store.load();
+    if (!initialState.user || !initialState.user.isLoggedIn) {
+      window.location.href = 'login.html';
+      return;
+    }
   }
 
   window.SIRNA_UI.mountShell({ navbar: true, chat: true });
@@ -34,8 +51,27 @@
     });
   });
 
+  function setLoading(buttonEl, isLoading) {
+    if (isLoading) {
+      buttonEl.dataset.originalHtml = buttonEl.innerHTML;
+      buttonEl.disabled = true;
+      buttonEl.innerHTML = '<img src="icons/arrow loading.svg" alt="loading" class="btn-loading-arrow" />';
+    } else {
+      buttonEl.innerHTML = buttonEl.dataset.originalHtml || buttonEl.textContent;
+      buttonEl.disabled = false;
+    }
+  }
+
   function renderProfile() {
-    const user = store.load().user;
+    const user = useSupabase
+      ? {
+          firstName: currentProfile ? currentProfile.first_name : '',
+          lastName: currentProfile ? currentProfile.last_name : '',
+          email: currentProfile ? currentProfile.email : currentUser.email,
+          passwordMasked: '*************'
+        }
+      : store.load().user;
+
     const fullName = `${user.firstName} ${user.lastName}`.trim() || 'profile';
     document.getElementById('sidebarUserName').textContent = fullName;
     document.getElementById('profileFirstName').value = user.firstName || '';
@@ -47,7 +83,7 @@
   function renderAddresses() {
     const container = document.getElementById('addressList');
     const editBtn = document.getElementById('openEditAddressBtn');
-    const addresses = store.load().addresses || [];
+    const addresses = useSupabase ? currentAddresses : (store.load().addresses || []);
 
     if (addresses.length === 0) {
       container.innerHTML = '<p class="order-empty">you haven\'t saved any address yet.</p>';
@@ -84,7 +120,7 @@
 
   function renderOrders() {
     const container = document.getElementById('orderList');
-    const orders = store.load().orders || [];
+    const orders = useSupabase ? currentOrders : (store.load().orders || []);
 
     if (orders.length === 0) {
       container.innerHTML = `<p class="order-empty">you haven't placed any orders yet.</p>`;
@@ -112,8 +148,12 @@
       .join('');
   }
 
-  document.getElementById('signOutBtn').addEventListener('click', () => {
-    store.updateUser({ isLoggedIn: false });
+  document.getElementById('signOutBtn').addEventListener('click', async () => {
+    if (useSupabase) {
+      await sb.signOut();
+    } else {
+      store.updateUser({ isLoggedIn: false });
+    }
     window.location.href = 'login.html';
   });
 
@@ -152,20 +192,37 @@
 
   // Edit Profile Modal
   document.getElementById('openEditProfileBtn').addEventListener('click', () => {
-    const user = store.load().user;
-    document.getElementById('editFirstName').value = user.firstName || '';
-    document.getElementById('editLastName').value = user.lastName || '';
+    const first = useSupabase ? (currentProfile?.first_name || '') : (store.load().user.firstName || '');
+    const last = useSupabase ? (currentProfile?.last_name || '') : (store.load().user.lastName || '');
+    document.getElementById('editFirstName').value = first;
+    document.getElementById('editLastName').value = last;
     openModal('editProfileModal');
   });
 
   const editProfileForm = document.getElementById('editProfileForm');
   const saveProfileBtn = document.getElementById('saveProfileBtn');
-  editProfileForm.addEventListener('submit', (e) => {
+  editProfileForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const firstName = document.getElementById('editFirstName').value.trim();
     const lastName = document.getElementById('editLastName').value.trim();
     if (!firstName || !lastName) {
       window.SIRNA_UI.showToast('first name and last name are required');
+      return;
+    }
+
+    if (useSupabase) {
+      setLoading(saveProfileBtn, true);
+      try {
+        await sb.upsertProfile(currentUser.id, firstName, lastName, currentUser.email || '');
+        currentProfile = { id: currentUser.id, first_name: firstName, last_name: lastName, email: currentUser.email || '' };
+        renderProfile();
+        setLoading(saveProfileBtn, false);
+        closeModal('editProfileModal');
+        window.SIRNA_UI.showToast('profile updated!');
+      } catch (err) {
+        setLoading(saveProfileBtn, false);
+        window.SIRNA_UI.showToast('failed to update profile.');
+      }
       return;
     }
 
@@ -186,7 +243,7 @@
 
   const changePwdForm = document.getElementById('changePasswordForm');
   const savePasswordBtn = document.getElementById('savePasswordBtn');
-  changePwdForm.addEventListener('submit', (e) => {
+  changePwdForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const p1 = document.getElementById('newPassword').value;
     const p2 = document.getElementById('retypeNewPassword').value;
@@ -199,6 +256,24 @@
       return;
     }
 
+    if (useSupabase) {
+      setLoading(savePasswordBtn, true);
+      try {
+        const { error } = await sb.updatePassword(p1);
+        setLoading(savePasswordBtn, false);
+        if (error) {
+          window.SIRNA_UI.showToast(error.message.toLowerCase());
+          return;
+        }
+        closeModal('changePasswordModal');
+        window.SIRNA_UI.showToast('password updated!');
+      } catch (err) {
+        setLoading(savePasswordBtn, false);
+        window.SIRNA_UI.showToast('failed to update password.');
+      }
+      return;
+    }
+
     window.SIRNA_UI.runButtonLoading(savePasswordBtn, () => {
       store.updateUser({ passwordMasked: '*'.repeat(Math.max(8, p1.length)) });
       renderProfile();
@@ -207,13 +282,13 @@
     });
   });
 
-  // Address Modal (Edit & Add New — starts completely empty when adding)
+  // Address Modal (Edit & Add New)
   let editingAddressId = null;
 
   function openAddressModal(mode) {
     const titleEl = document.getElementById('addressModalTitle');
     if (mode === 'edit') {
-      const addresses = store.load().addresses || [];
+      const addresses = useSupabase ? currentAddresses : (store.load().addresses || []);
       const current = addresses.find((a) => a.isDefault) || addresses[0];
       editingAddressId = current ? current.id : null;
       titleEl.textContent = 'edit address';
@@ -247,9 +322,19 @@
   document.getElementById('openEditAddressBtn').addEventListener('click', () => openAddressModal('edit'));
   document.getElementById('openAddAddressBtn').addEventListener('click', () => openAddressModal('add'));
 
-  document.getElementById('addressList').addEventListener('click', (e) => {
+  document.getElementById('addressList').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-set-default]');
     if (!btn) return;
+    if (useSupabase) {
+      try {
+        currentAddresses = await sb.setDefaultAddress(currentUser.id, btn.dataset.setDefault);
+        renderAddresses();
+        window.SIRNA_UI.showToast('default address updated');
+      } catch (err) {
+        window.SIRNA_UI.showToast('failed to update default address');
+      }
+      return;
+    }
     store.setDefaultAddress(btn.dataset.setDefault);
     renderAddresses();
     window.SIRNA_UI.showToast('default address updated');
@@ -257,7 +342,7 @@
 
   const addressForm = document.getElementById('addressForm');
   const saveAddressBtn = document.getElementById('saveAddressBtn');
-  addressForm.addEventListener('submit', (e) => {
+  addressForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
       id: editingAddressId,
@@ -277,6 +362,21 @@
       return;
     }
 
+    if (useSupabase) {
+      setLoading(saveAddressBtn, true);
+      try {
+        currentAddresses = await sb.saveAddress(currentUser.id, payload);
+        renderAddresses();
+        setLoading(saveAddressBtn, false);
+        closeModal('addressModal');
+        window.SIRNA_UI.showToast('address saved!');
+      } catch (err) {
+        setLoading(saveAddressBtn, false);
+        window.SIRNA_UI.showToast('failed to save address.');
+      }
+      return;
+    }
+
     window.SIRNA_UI.runButtonLoading(saveAddressBtn, () => {
       store.saveAddress(payload);
       renderAddresses();
@@ -291,6 +391,19 @@
       if (window.SIRNA_EFFECTS) window.SIRNA_EFFECTS.startScroll();
     }
   });
+
+  // Load initial data from Supabase or local store
+  if (useSupabase) {
+    try {
+      [currentProfile, currentAddresses, currentOrders] = await Promise.all([
+        sb.getProfile(currentUser),
+        sb.getAddresses(currentUser.id),
+        sb.getOrders(currentUser.id)
+      ]);
+    } catch (err) {
+      window.SIRNA_UI.showToast('could not load account data from database.');
+    }
+  }
 
   renderProfile();
   renderAddresses();

@@ -1,11 +1,14 @@
 /* =========================================================
    SIRNA. — Checkout Page Controller
-   Clean empty delivery fields unless default address exists
+   Connected to Supabase (addresses, orders, order_items)
+   with automatic local fallback when unconfigured
    ========================================================= */
 
-(() => {
+(async () => {
   const store = window.SIRNA_STORE;
   const data = window.SIRNA_DATA;
+  const sb = window.SIRNA_SUPABASE;
+  const useSupabase = Boolean(sb && sb.isConfigured);
 
   const state = store.load();
   const checkoutItems = state.instantCheckoutItem
@@ -14,6 +17,8 @@
 
   let selectedShippingId = 'jnt';
   let discountAmount = 0;
+  let activeUser = null;
+  let defaultAddr = null;
 
   const fields = {
     country: document.getElementById('chkCountry'),
@@ -29,11 +34,6 @@
 
   const useDefaultCheck = document.getElementById('chkUseDefaultAddress');
   const defaultCheckLabel = document.getElementById('chkDefaultLabelText');
-
-  function getDefaultAddress() {
-    const addrs = store.load().addresses || [];
-    return addrs.find((a) => a.isDefault) || addrs[0] || null;
-  }
 
   function applyAddressToForm(addr) {
     if (!addr) {
@@ -58,8 +58,25 @@
     fields.phone.value = addr.phone || '';
   }
 
-  const defaultAddr = getDefaultAddress();
-  const hasSavedAddress = Boolean(state.user && state.user.isLoggedIn && defaultAddr);
+  if (useSupabase) {
+    const session = await sb.getSession();
+    activeUser = session ? session.user : null;
+    if (activeUser) {
+      try {
+        const addrs = await sb.getAddresses(activeUser.id);
+        defaultAddr = addrs.find((a) => a.isDefault) || addrs[0] || null;
+      } catch (err) {
+        defaultAddr = null;
+      }
+    }
+  } else {
+    const addrs = state.addresses || [];
+    if (state.user && state.user.isLoggedIn) {
+      defaultAddr = addrs.find((a) => a.isDefault) || addrs[0] || null;
+    }
+  }
+
+  const hasSavedAddress = Boolean(defaultAddr);
 
   if (defaultCheckLabel) {
     defaultCheckLabel.textContent = hasSavedAddress
@@ -192,7 +209,7 @@
 
   const payNowBtn = document.getElementById('payNowBtn');
   if (payNowBtn) {
-    payNowBtn.addEventListener('click', () => {
+    payNowBtn.addEventListener('click', async () => {
       if (checkoutItems.length === 0) return;
 
       if (!fields.address.value.trim() || !fields.city.value.trim() || !fields.phone.value.trim()) {
@@ -201,19 +218,73 @@
         return;
       }
 
-      // Save address if checkbox is checked and no saved address yet
+      const deliveryPayload = {
+        country: fields.country.value,
+        firstName: fields.firstName.value.trim(),
+        lastName: fields.lastName.value.trim(),
+        address: fields.address.value.trim(),
+        apartment: fields.apartment.value.trim(),
+        city: fields.city.value.trim(),
+        province: fields.province.value.trim(),
+        postalCode: fields.postalCode.value.trim(),
+        phone: fields.phone.value.trim()
+      };
+
+      const paymentRadio = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentRadio ? paymentRadio.value : 'qris';
+
+      if (useSupabase) {
+        const originalHtml = payNowBtn.innerHTML;
+        payNowBtn.disabled = true;
+        payNowBtn.innerHTML = '<img src="icons/arrow loading.svg" alt="loading" class="btn-loading-arrow" />';
+
+        try {
+          if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress) {
+            await sb.saveAddress(activeUser.id, deliveryPayload);
+          }
+
+          const subtotal = getSubtotal();
+          const shippingCost = getShippingCost();
+          const total = Math.max(0, subtotal - discountAmount + shippingCost);
+
+          await sb.createOrder(
+            activeUser ? activeUser.id : null,
+            {
+              shippingMethod: selectedShippingId,
+              paymentMethod,
+              subtotal,
+              discount: discountAmount,
+              shippingCost,
+              total,
+              deliveryAddress: deliveryPayload
+            },
+            checkoutItems
+          );
+
+          // Clear local cart / instant buy after DB order succeeds
+          const latest = store.load();
+          if (latest.instantCheckoutItem) {
+            latest.instantCheckoutItem = null;
+          } else {
+            latest.cart = [];
+          }
+          store.save(latest);
+
+          window.SIRNA_UI.showToast('order placed successfully!');
+          setTimeout(() => {
+            window.location.href = activeUser ? 'account.html#orders' : 'home.html';
+          }, 700);
+        } catch (err) {
+          payNowBtn.innerHTML = originalHtml;
+          payNowBtn.disabled = false;
+          window.SIRNA_UI.showToast('order failed. please try again.');
+        }
+        return;
+      }
+
+      // Local fallback when Supabase key is not configured yet
       if (useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress) {
-        store.saveAddress({
-          country: fields.country.value,
-          firstName: fields.firstName.value.trim(),
-          lastName: fields.lastName.value.trim(),
-          address: fields.address.value.trim(),
-          apartment: fields.apartment.value.trim(),
-          city: fields.city.value.trim(),
-          province: fields.province.value.trim(),
-          postalCode: fields.postalCode.value.trim(),
-          phone: fields.phone.value.trim()
-        });
+        store.saveAddress(deliveryPayload);
       }
 
       window.SIRNA_UI.runButtonLoading(payNowBtn, () => {
