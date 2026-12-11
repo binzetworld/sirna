@@ -85,6 +85,58 @@
 
 .auth-view.is-active {
   display: block;
+  animation: authFadeInUp 0.62s var(--ease-out-expo) both;
+}
+
+.auth-view.is-active .auth-form > * {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: authFadeInUp 0.62s var(--ease-out-expo) forwards;
+}
+
+.auth-view.is-active .auth-form > *:nth-child(1) { animation-delay: 0.05s; }
+.auth-view.is-active .auth-form > *:nth-child(2) { animation-delay: 0.1s; }
+.auth-view.is-active .auth-form > *:nth-child(3) { animation-delay: 0.15s; }
+.auth-view.is-active .auth-form > *:nth-child(4) { animation-delay: 0.2s; }
+.auth-view.is-active .auth-form > *:nth-child(5) { animation-delay: 0.25s; }
+
+/* Staggered fade-in up inside forgot password & account modals */
+.modal-backdrop .modal-title,
+.modal-backdrop .modal-form-stack > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.48s var(--ease-out-expo), transform 0.54s var(--ease-out-expo);
+}
+
+.modal-backdrop.is-open .modal-title {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.06s;
+}
+
+.modal-backdrop.is-open .modal-form-stack > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(1) { transition-delay: 0.11s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(2) { transition-delay: 0.16s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(3) { transition-delay: 0.21s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(4) { transition-delay: 0.26s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(5) { transition-delay: 0.31s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(6) { transition-delay: 0.36s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(7) { transition-delay: 0.41s; }
+.modal-backdrop.is-open .modal-form-stack > *:nth-child(8) { transition-delay: 0.46s; }
+
+@keyframes authFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ================= ACCOUNT DASHBOARD (Profile / Address / Orders) ================= */

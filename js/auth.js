@@ -10,14 +10,21 @@
   const createAccountView = document.getElementById('createAccountView');
   const resetModal = document.getElementById('resetPasswordModal');
 
+  function switchAuthView(fromEl, toEl) {
+    fromEl.classList.remove('is-active');
+    toEl.querySelectorAll('.text-reveal').forEach((el) => el.classList.remove('is-revealed'));
+    toEl.classList.add('is-active');
+    if (window.SIRNA_EFFECTS) {
+      requestAnimationFrame(() => window.SIRNA_EFFECTS.observeReveals());
+    }
+  }
+
   document.getElementById('showCreateAccountBtn').addEventListener('click', () => {
-    signInView.classList.remove('is-active');
-    createAccountView.classList.add('is-active');
+    switchAuthView(signInView, createAccountView);
   });
 
   document.getElementById('cancelCreateBtn').addEventListener('click', () => {
-    createAccountView.classList.remove('is-active');
-    signInView.classList.add('is-active');
+    switchAuthView(createAccountView, signInView);
   });
 
   document.querySelectorAll('[data-toggle-password]').forEach((btn) => {

@@ -439,9 +439,9 @@ img {
   background-color: var(--surface);
   padding: 36px 28px 30px;
   position: relative;
-  transform: translateY(14px);
+  transform: translateY(30px);
   opacity: 0;
-  transition: transform 0.3s var(--ease-out-expo), opacity 0.26s ease;
+  transition: transform 0.52s var(--ease-out-expo), opacity 0.42s ease;
 }
 
 .modal-backdrop.is-open .modal-panel {
