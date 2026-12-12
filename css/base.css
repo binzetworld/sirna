@@ -43,8 +43,9 @@ html.page-landing {
   overflow: hidden;
 }
 
-/* Hide native OS cursor immediately on fine-pointer desktops (zero flash on click/navigation) */
-@media (hover: hover) and (pointer: fine) {
+/* Hide native OS cursor reliably on Windows Chromium/Edge using a 1x1 transparent PNG bitmap
+   (prevents the known Chromium/DWM bug where `cursor: none` reverts to default arrow after click) */
+@media (hover: hover) and (pointer: fine), (any-pointer: fine) {
   html,
   body,
   *,
@@ -57,12 +58,18 @@ html.page-landing {
   button,
   button:hover,
   button:active,
+  button:disabled,
   input,
   select,
   textarea,
   label {
-    cursor: none !important;
+    cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none !important;
   }
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none !important;
 }
 
 /* Lenis compatibility */
@@ -377,7 +384,7 @@ img {
   mix-blend-mode: difference;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine), (any-pointer: fine) {
   .cursor-dot,
   .cursor-ring {
     display: block;

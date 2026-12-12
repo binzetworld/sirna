@@ -102,10 +102,17 @@ window.SIRNA_EFFECTS = (() => {
 
   /* ---------- 3. GPU-Composited Custom Cursor Follower (Persists Across Page Clicks) ---------- */
   function initCursorFollower() {
-    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const finePointer =
+      window.matchMedia &&
+      (window.matchMedia('(hover: hover) and (pointer: fine)').matches ||
+        window.matchMedia('(any-pointer: fine)').matches);
     if (!finePointer) return;
 
     document.documentElement.classList.add('has-custom-cursor');
+    const blankCursor =
+      'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none';
+    document.documentElement.style.setProperty('cursor', blankCursor, 'important');
+    document.body.style.setProperty('cursor', blankCursor, 'important');
 
     const dot = document.createElement('div');
     dot.className = 'cursor-dot';
