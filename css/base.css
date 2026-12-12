@@ -26,6 +26,7 @@
   padding: 0;
   border-radius: 0;
   box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -89,6 +90,46 @@ body {
   overflow-x: hidden;
   font-size: 14px;
   line-height: 1.45;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Allow text selection only inside form inputs and editable fields */
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Prevent UI icons, logos & decorative images from being dragged or opened in new tab */
+img:not(.product-photo-img) {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.nav-logo img,
+.checkout-logo img,
+.checkout-back-btn img,
+.landing-logo-solid,
+.landing-logo-outline,
+.hero-scroll-btn img,
+.chat-fab img,
+.size-select-arrow,
+.field-arrow,
+.btn-loading-arrow,
+.payment-badges img {
+  pointer-events: none;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 /* Brand identity: all-lowercase everywhere except Checkout & IDR currency */
@@ -457,6 +498,7 @@ img {
   max-width: 448px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background-color: var(--surface);
   padding: 36px 28px 30px;
@@ -545,6 +587,21 @@ img {
 @media (max-width: 768px) {
   :root {
     --nav-height: 68px;
+  }
+
+  .field-box {
+    height: 52px;
+  }
+
+  /* 16px prevents automatic browser zoom on iOS Safari when focusing inputs */
+  .field-box input,
+  .field-box select {
+    font-size: 16px;
+    padding-top: 18px;
+  }
+
+  .field-box .field-label {
+    font-size: 15px;
   }
 
   .field-row-2 {

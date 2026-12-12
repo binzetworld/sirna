@@ -223,10 +223,40 @@ window.SIRNA_EFFECTS = (() => {
     requestAnimationFrame(animateRing);
   }
 
+  /* ---------- 4. Protect UI Icons & Logos (Non-Product Images Only) ---------- */
+  function initAssetProtection() {
+    const productImageSelector = '.product-photo-frame img, .product-photo-img';
+
+    document.addEventListener('contextmenu', (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest(productImageSelector)) return;
+      if (target.tagName === 'IMG' || target.closest('svg') || target.closest('.nav-logo, .landing-logo-trigger, .checkout-logo, .chat-fab, .hero-section, .about-page')) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('dragstart', (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest(productImageSelector)) return;
+      if (target.tagName === 'IMG' || target.closest('svg')) {
+        e.preventDefault();
+      }
+    });
+
+    document.querySelectorAll('img').forEach((img) => {
+      if (!img.matches(productImageSelector)) {
+        img.setAttribute('draggable', 'false');
+      }
+    });
+  }
+
   function init() {
     initSmoothScroll();
     initCursorFollower();
     observeReveals();
+    initAssetProtection();
   }
 
   if (document.readyState === 'loading') {

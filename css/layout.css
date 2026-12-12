@@ -131,8 +131,9 @@
 /* Mobile Hamburger */
 .hamburger-btn {
   display: none;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -264,6 +265,7 @@
   gap: 12px;
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior-x: contain;
   padding-bottom: 6px;
   scroll-behavior: auto;
   scrollbar-width: thin;
@@ -457,6 +459,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
@@ -716,6 +719,7 @@
   height: 192px;
   padding: 12px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -808,8 +812,29 @@
     height: 28px;
   }
 
+  .mobile-menu {
+    padding: 12px 20px 24px;
+    gap: 0;
+  }
+
+  .mobile-menu .nav-link {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 17px;
+    border-bottom: 1px solid #EFEFEF;
+  }
+
+  .mobile-menu .nav-link:last-child {
+    border-bottom: none;
+  }
+
   .search-overlay {
     padding-top: calc(var(--nav-height) + 16px);
+  }
+
+  .search-input-bar input,
+  .chat-input-form input {
+    font-size: 16px;
   }
 
   .search-results-strip {
@@ -818,6 +843,10 @@
 
   .search-card {
     flex: 0 0 148px;
+  }
+
+  .search-card-media img {
+    pointer-events: none;
   }
 
   .cart-drawer {

@@ -163,6 +163,7 @@
   width: 92%;
   height: 92%;
   object-fit: contain;
+  pointer-events: none;
   transform: scale(1);
   transition: transform 0.45s var(--ease-out-expo);
   will-change: transform;
@@ -236,6 +237,10 @@
 
   .catalog-card {
     padding: 16px 12px 14px;
+  }
+
+  .catalog-card:active {
+    background-color: #DCDCDC;
   }
 
   .catalog-card-media {

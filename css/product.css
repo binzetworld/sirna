@@ -10,6 +10,7 @@
   margin: 0 auto;
   padding-top: 138px;
   padding-bottom: 120px;
+  overflow-x: clip;
 }
 
 .product-layout {
@@ -443,6 +444,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 18px;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     gap: 12px;
     padding: 0 18px;

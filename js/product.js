@@ -23,7 +23,7 @@
       .map(
         (img, idx) => `
         <div class="product-photo-frame ${img.isCutout ? 'product-photo-frame--cutout' : 'product-photo-frame--editorial'}" data-reveal style="--stagger: ${idx};">
-          <img src="${img.src}" alt="${img.alt}" />
+          <img src="${img.src}" alt="${img.alt}" class="product-photo-img" />
         </div>
       `
       )
