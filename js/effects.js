@@ -100,7 +100,7 @@ window.SIRNA_EFFECTS = (() => {
     });
   }
 
-  /* ---------- 3. GPU-Composited Custom Cursor Follower (Hides System Cursor) ---------- */
+  /* ---------- 3. GPU-Composited Custom Cursor Follower (Persists Across Page Clicks) ---------- */
   function initCursorFollower() {
     const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!finePointer) return;
@@ -122,35 +122,78 @@ window.SIRNA_EFFECTS = (() => {
     let visible = false;
     let isHoveringInteractive = false;
 
+    const CURSOR_STORAGE_KEY = 'sirna_cursor_pos';
     const interactiveSelector =
       'a, button, input, select, textarea, label, .catalog-card, .search-card, .landing-logo-trigger, .search-tag';
 
-    document.addEventListener(
-      'mousemove',
-      (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-
-        if (!visible) {
+    // Restore last cursor position immediately after navigating between pages
+    try {
+      const saved = sessionStorage.getItem(CURSOR_STORAGE_KEY);
+      if (saved) {
+        const pos = JSON.parse(saved);
+        if (typeof pos.x === 'number' && typeof pos.y === 'number') {
+          mouseX = pos.x;
+          mouseY = pos.y;
+          ringX = pos.x;
+          ringY = pos.y;
           visible = true;
-          ringX = mouseX;
-          ringY = mouseY;
+          dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+          ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
           dot.classList.add('is-visible');
           ring.classList.add('is-visible');
         }
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
 
-        const nextHover = Boolean(e.target && e.target.closest(interactiveSelector));
-        if (nextHover !== isHoveringInteractive) {
-          isHoveringInteractive = nextHover;
-          ring.classList.toggle('is-hover', nextHover);
-        }
-      },
-      { passive: true }
-    );
+    function saveCursorPos() {
+      if (!visible) return;
+      try {
+        sessionStorage.setItem(CURSOR_STORAGE_KEY, JSON.stringify({ x: mouseX, y: mouseY }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
 
-    document.addEventListener('mousedown', () => ring.classList.add('is-pressed'));
-    document.addEventListener('mouseup', () => ring.classList.remove('is-pressed'));
+    function updatePosition(e) {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+      if (!visible) {
+        visible = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        dot.classList.add('is-visible');
+        ring.classList.add('is-visible');
+      }
+
+      const nextHover = Boolean(e.target && e.target.closest && e.target.closest(interactiveSelector));
+      if (nextHover !== isHoveringInteractive) {
+        isHoveringInteractive = nextHover;
+        ring.classList.toggle('is-hover', nextHover);
+      }
+    }
+
+    document.addEventListener('pointermove', updatePosition, { passive: true });
+    document.addEventListener('mousemove', updatePosition, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      updatePosition(e);
+      saveCursorPos();
+      ring.classList.add('is-pressed');
+    });
+
+    document.addEventListener('pointerup', () => {
+      ring.classList.remove('is-pressed');
+      saveCursorPos();
+    });
+
+    document.addEventListener('click', saveCursorPos, true);
+    window.addEventListener('pagehide', saveCursorPos);
+    window.addEventListener('blur', () => ring.classList.remove('is-pressed'));
+
     document.addEventListener('mouseleave', () => {
       visible = false;
       dot.classList.remove('is-visible');

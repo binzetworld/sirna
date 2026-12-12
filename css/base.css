@@ -43,12 +43,24 @@ html.page-landing {
   overflow: hidden;
 }
 
-/* Hide native OS cursor cleanly when custom cursor follower is active */
+/* Hide native OS cursor immediately on fine-pointer desktops (zero flash on click/navigation) */
 @media (hover: hover) and (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor *,
-  html.has-custom-cursor *::before,
-  html.has-custom-cursor *::after {
+  html,
+  body,
+  *,
+  *::before,
+  *::after,
+  a,
+  a:hover,
+  a:active,
+  a:focus,
+  button,
+  button:hover,
+  button:active,
+  input,
+  select,
+  textarea,
+  label {
     cursor: none !important;
   }
 }
