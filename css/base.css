@@ -455,6 +455,9 @@ img {
 .modal-panel {
   width: 100%;
   max-width: 448px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--surface);
   padding: 36px 28px 30px;
   position: relative;
@@ -541,15 +544,32 @@ img {
 
 @media (max-width: 768px) {
   :root {
-    --nav-height: 76px;
+    --nav-height: 68px;
   }
 
   .field-row-2 {
     grid-template-columns: 1fr;
   }
 
+  .modal-panel {
+    padding: 28px 20px 24px;
+  }
+
+  .modal-title {
+    font-size: 24px;
+    margin-bottom: 18px;
+  }
+
   .toast-container {
-    right: 20px;
+    top: calc(var(--nav-height) + 12px);
+    left: 16px;
+    right: 16px;
+    align-items: center;
+  }
+
+  .toast-item {
+    width: 100%;
+    text-align: center;
   }
 }
 

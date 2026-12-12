@@ -382,16 +382,51 @@
 
 @media (max-width: 960px) {
   .checkout-page {
-    padding: 24px 20px 80px;
+    padding: 20px 18px calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .checkout-topbar {
+    margin-bottom: 24px;
+  }
+
+  .checkout-logo img {
+    width: 86px;
+    height: 28px;
+  }
+
+  .checkout-section-title {
+    font-size: 24px;
+    margin-bottom: 14px;
   }
 
   .checkout-grid {
     grid-template-columns: 1fr;
-    gap: 44px;
+    gap: 36px;
   }
 
   .checkout-summary {
     position: static;
     max-width: none;
+    padding-top: 24px;
+    border-top: 1px solid #E5E5E5;
+  }
+
+  .radio-option {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .radio-option-left > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .radio-label-sub {
+    margin-left: 0;
+  }
+
+  .summary-line--total {
+    font-size: 20px;
   }
 }

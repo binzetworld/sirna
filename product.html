@@ -14,8 +14,14 @@
 <body>
   <main class="product-page">
     <div class="product-layout">
-      <!-- Left Column: Stacked Vertical Photos (x=190, width=485, gap=32) -->
-      <section class="product-gallery" id="productGallery" aria-label="Product photos"></section>
+      <!-- Left Column: Stacked Vertical Photos on Desktop / Horizontal Swipe Carousel on Mobile -->
+      <div class="product-gallery-wrap">
+        <section class="product-gallery" id="productGallery" aria-label="Product photos"></section>
+        <div class="gallery-mobile-nav" id="galleryMobileNav" aria-label="Gallery navigation">
+          <div class="gallery-bars" id="galleryBars"></div>
+          <span class="gallery-counter" id="galleryCounter">1 / 3</span>
+        </div>
+      </div>
 
       <!-- Right Column: Sticky Product Info (x=728) -->
       <aside class="product-info">

@@ -5,6 +5,7 @@
 /* ================= AUTH PAGES (user login 1 & 2) ================= */
 .auth-page {
   min-height: 100vh;
+  min-height: 100dvh;
   padding-top: var(--nav-height);
   display: flex;
   flex-direction: column;
@@ -433,9 +434,39 @@
 }
 
 @media (max-width: 768px) {
+  .account-page {
+    padding: calc(var(--nav-height) + 28px) 18px 80px;
+  }
+
   .account-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 28px;
+  }
+
+  .account-sidebar-title,
+  .account-panel-title,
+  .auth-title {
+    font-size: 26px;
+    margin-bottom: 14px;
+  }
+
+  .account-grid > aside {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #E8E8E8;
+  }
+
+  .account-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+
+  .signout-btn {
+    width: auto;
+    height: 38px;
+    padding: 0 20px;
+    font-size: 13.5px;
   }
 
   .order-row {

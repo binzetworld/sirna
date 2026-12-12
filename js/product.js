@@ -13,8 +13,11 @@
 
   document.title = `sirna. — ${product.name}`;
 
-  // Populate Gallery with staggered reveal
+  // Populate Gallery with staggered reveal + mobile horizontal pagination indicator
   const galleryEl = document.getElementById('productGallery');
+  const galleryBarsEl = document.getElementById('galleryBars');
+  const galleryCounterEl = document.getElementById('galleryCounter');
+
   if (galleryEl) {
     galleryEl.innerHTML = product.images
       .map(
@@ -25,6 +28,61 @@
       `
       )
       .join('');
+
+    if (galleryBarsEl && galleryCounterEl) {
+      const total = product.images.length;
+      galleryBarsEl.innerHTML = product.images
+        .map(
+          (_img, idx) =>
+            `<button type="button" class="gallery-bar-btn${idx === 0 ? ' is-active' : ''}" data-slide-index="${idx}" aria-label="View photo ${idx + 1}"></button>`
+        )
+        .join('');
+      galleryCounterEl.textContent = `1 / ${total}`;
+
+      const barBtns = galleryBarsEl.querySelectorAll('.gallery-bar-btn');
+      const slides = galleryEl.querySelectorAll('.product-photo-frame');
+
+      function setActiveSlideIndicator(index) {
+        const clamped = Math.max(0, Math.min(total - 1, index));
+        barBtns.forEach((b, i) => b.classList.toggle('is-active', i === clamped));
+        galleryCounterEl.textContent = `${clamped + 1} / ${total}`;
+      }
+
+      barBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.slideIndex);
+          if (slides[idx]) {
+            slides[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            setActiveSlideIndicator(idx);
+          }
+        });
+      });
+
+      let scrollTicking = false;
+      galleryEl.addEventListener(
+        'scroll',
+        () => {
+          if (scrollTicking) return;
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            const center = galleryEl.scrollLeft + galleryEl.clientWidth / 2;
+            let closestIdx = 0;
+            let closestDist = Infinity;
+            slides.forEach((slide, i) => {
+              const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+              const dist = Math.abs(center - slideCenter);
+              if (dist < closestDist) {
+                closestDist = dist;
+                closestIdx = i;
+              }
+            });
+            setActiveSlideIndicator(closestIdx);
+            scrollTicking = false;
+          });
+        },
+        { passive: true }
+      );
+    }
   }
 
   // Populate Info Copy with masked text reveal on title
