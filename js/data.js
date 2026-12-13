@@ -1,5 +1,5 @@
 /* =========================================================
-   SIRNA. â€” Product Catalog & Clean Default Data
+   SIRNA. — Product Catalog & Clean Default Data
    All flat-lay product cards use transparent PNGs from Image/
    All products default to qty 1; user/cart/address/orders start empty
    ========================================================= */

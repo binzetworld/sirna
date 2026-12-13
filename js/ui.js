@@ -1,5 +1,5 @@
 /* =========================================================
-   SIRNA. â€” Shared UI Shell Controller
+   SIRNA. — Shared UI Shell Controller
    - Navbar slides down from top when entering homepage from landingpage
    - Navbar sirna. logo returns to index.html (landing page)
    - Horizontal wheel + drag scrolling in Search results strip
@@ -158,7 +158,7 @@ window.SIRNA_UI = (() => {
             <button type="button" class="chat-popup-close" id="sirnaChatClose" aria-label="Close support chat">&times;</button>
           </div>
           <div class="chat-messages-box" id="sirnaChatMessages">
-            <div class="chat-msg chat-msg--bot">hi! ask anything about sirna. â€” sizing, shipping, or stock.</div>
+            <div class="chat-msg chat-msg--bot">hi! ask anything about sirna. — sizing, shipping, or stock.</div>
           </div>
           <form class="chat-input-form" id="sirnaChatForm">
             <input type="text" id="sirnaChatInput" placeholder="type something.." autocomplete="off" />
@@ -606,9 +606,9 @@ window.SIRNA_UI = (() => {
           reply.className = 'chat-msg chat-msg--bot';
           const lower = text.toLowerCase();
           if (lower.includes('size') || lower.includes('ukur')) {
-            reply.textContent = 'all tops come in Sâ€“XL (relaxed fit), and pants/jeans in 30â€“36. check the size chart link on any product page!';
+            reply.textContent = 'all tops come in s\u2013xl (relaxed fit), and pants/jeans in 30\u201336. check the size chart link on any product page!';
           } else if (lower.includes('ship') || lower.includes('ongkir') || lower.includes('kirim')) {
-            reply.textContent = 'we ship nationwide via J&T, SiCepat, and JNE â€” shipping is calculated at checkout.';
+            reply.textContent = 'we ship nationwide via j&t, sicepat, and jne \u2014 shipping is calculated at checkout.';
           } else {
             reply.textContent = 'got it! our team will follow up with you shortly.';
           }
