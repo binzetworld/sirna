@@ -70,39 +70,69 @@ window.SIRNA_SUPABASE = (() => {
   }
 
   async function getProfile(user) {
-    const { data, error } = await client
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-    if (data) return data;
-
-    const meta = user.user_metadata || {};
-    const fallbackFirst = meta.first_name || (user.email ? user.email.split('@')[0] : 'member');
-    const fallbackLast = meta.last_name || '';
-    await upsertProfile(user.id, fallbackFirst, fallbackLast, user.email || '');
-    return {
+    const meta = (user && user.user_metadata) || {};
+    const fallbackProfile = {
       id: user.id,
-      first_name: fallbackFirst,
-      last_name: fallbackLast,
+      first_name: meta.first_name || '',
+      last_name: meta.last_name || '',
       email: user.email || ''
     };
+
+    try {
+      const { data, error } = await client
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.warn('[sirna] profiles query fallback:', error.message);
+        return fallbackProfile;
+      }
+
+      if (data) {
+        return {
+          id: data.id,
+          first_name: data.first_name || fallbackProfile.first_name,
+          last_name: data.last_name || fallbackProfile.last_name,
+          email: data.email || fallbackProfile.email
+        };
+      }
+
+      // Row doesn't exist in profiles yet — try creating it cleanly
+      try {
+        await client.from('profiles').upsert(fallbackProfile);
+      } catch (e) {
+        // Non-blocking
+      }
+      return fallbackProfile;
+    } catch (err) {
+      console.warn('[sirna] profiles unavailable, using auth metadata:', err);
+      return fallbackProfile;
+    }
   }
 
   async function upsertProfile(userId, firstName, lastName, email) {
-    const { error } = await client.from('profiles').upsert({
-      id: userId,
-      first_name: firstName,
-      last_name: lastName,
-      email
-    });
-    if (error) throw error;
-
-    await client.auth.updateUser({
+    // 1. Always update Supabase Auth user_metadata first (guaranteed available)
+    const { error: authErr } = await client.auth.updateUser({
       data: { first_name: firstName, last_name: lastName }
     });
+    if (authErr) throw authErr;
+
+    // 2. Sync to public.profiles table (best-effort if table/RLS exists)
+    try {
+      const { error: dbErr } = await client.from('profiles').upsert({
+        id: userId,
+        first_name: firstName,
+        last_name: lastName,
+        email
+      });
+      if (dbErr) {
+        console.warn('[sirna] profiles table sync warning:', dbErr.message);
+      }
+    } catch (e) {
+      console.warn('[sirna] profiles table sync failed:', e);
+    }
   }
 
   async function getAddresses(userId) {

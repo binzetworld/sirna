@@ -20,7 +20,9 @@
       window.location.href = 'login.html';
       return;
     }
-    currentUser = session.user;
+    // Fetch fresh user object from Supabase Auth so user_metadata is always up-to-date
+    const { data: userData } = await sb.client.auth.getUser();
+    currentUser = (userData && userData.user) || session.user;
   } else {
     const initialState = store.load();
     if (!initialState.user || !initialState.user.isLoggedIn) {
@@ -392,17 +394,28 @@
     }
   });
 
-  // Load initial data from Supabase or local store
+  // Load initial data from Supabase independently so one table error never hides profile
   if (useSupabase) {
-    try {
-      [currentProfile, currentAddresses, currentOrders] = await Promise.all([
-        sb.getProfile(currentUser),
-        sb.getAddresses(currentUser.id),
-        sb.getOrders(currentUser.id)
-      ]);
-    } catch (err) {
-      window.SIRNA_UI.showToast('could not load account data from database.');
+    const [profileRes, addrRes, orderRes] = await Promise.allSettled([
+      sb.getProfile(currentUser),
+      sb.getAddresses(currentUser.id),
+      sb.getOrders(currentUser.id)
+    ]);
+
+    if (profileRes.status === 'fulfilled') {
+      currentProfile = profileRes.value;
+    } else {
+      const meta = currentUser.user_metadata || {};
+      currentProfile = {
+        id: currentUser.id,
+        first_name: meta.first_name || '',
+        last_name: meta.last_name || '',
+        email: currentUser.email || ''
+      };
     }
+
+    currentAddresses = addrRes.status === 'fulfilled' ? addrRes.value : [];
+    currentOrders = orderRes.status === 'fulfilled' ? orderRes.value : [];
   }
 
   renderProfile();
