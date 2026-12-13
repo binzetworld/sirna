@@ -4,7 +4,15 @@
    ========================================================= */
 
 window.SIRNA_STORE = (() => {
-  const KEY = 'sirna_web_state_v2';
+  const KEY = 'sirna_web_state_v3';
+
+  // Clear legacy local sessions from previous testing versions
+  try {
+    localStorage.removeItem('sirna_web_state_v1');
+    localStorage.removeItem('sirna_web_state_v2');
+  } catch (e) {
+    // Ignore storage access errors
+  }
 
   function getDefaultState() {
     const data = window.SIRNA_DATA;

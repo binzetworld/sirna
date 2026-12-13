@@ -115,11 +115,11 @@ Sirna/
 
 ## State Management
 
-Application state is persisted client-side under `localStorage` key `sirna_web_state_v2` via [js/store.js](js/store.js) and synchronized across UI components using the custom `sirna:state-change` window event.
+Application state is persisted client-side under `localStorage` key `sirna_web_state_v3` via [js/store.js](js/store.js) and synchronized across UI components using the custom `sirna:state-change` window event.
 
 - **Clean Initial State**: Starts with an empty cart, logged-out session, empty address book, empty order history, and default product quantity of `1`.
 - **Demo Discount Codes**: Enter `SIRNA10` or `SHIFT` at checkout to apply a 10% subtotal discount.
-- **Resetting State**: Clear `sirna_web_state_v2` in browser DevTools (`Application > Local Storage`) to restore the fresh initial state.
+- **Resetting State**: Clear `sirna_web_state_v3` in browser DevTools (`Application > Local Storage`) to restore the fresh initial state.
 
 ---
 
