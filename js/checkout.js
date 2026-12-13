@@ -207,16 +207,63 @@
     });
   }
 
+  const WHATSAPP_NUMBER = '6285753226719';
   const payNowBtn = document.getElementById('payNowBtn');
+
+  function updatePayButtonLabel() {
+    if (!payNowBtn) return;
+    const selected = document.querySelector('input[name="paymentMethod"]:checked');
+    const isWA = selected && selected.value === 'whatsapp';
+    payNowBtn.textContent = isWA ? 'Pay via WhatsApp' : 'Pay now';
+  }
+
+  document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+    radio.addEventListener('change', updatePayButtonLabel);
+  });
+  updatePayButtonLabel();
+
+  function buildWhatsAppUrl(delivery, shippingCost, total) {
+    const methodObj = data.shippingMethods.find((m) => m.id === selectedShippingId);
+    const shippingName = methodObj ? methodObj.label : selectedShippingId;
+    const itemLines = checkoutItems
+      .map((item) => {
+        const p = store.getProductById(item.productId);
+        return `- ${p.name} (Size ${item.size}) x${item.qty} — ${store.formatIDR(p.price * item.qty)}`;
+      })
+      .join('\n');
+
+    const lines = [
+      'Halo sirna., saya ingin melakukan pemesanan:',
+      '',
+      itemLines,
+      '',
+      `Shipping: ${shippingName} (${store.formatIDR(shippingCost)})`
+    ];
+
+    if (discountAmount > 0) {
+      lines.push(`Discount: -${store.formatIDR(discountAmount)}`);
+    }
+    lines.push(`Total: ${store.formatIDR(total)}`);
+
+    const fullName = `${delivery.firstName} ${delivery.lastName}`.trim();
+    if (fullName || delivery.address || delivery.city || delivery.phone) {
+      lines.push('');
+      lines.push('Detail Pengiriman:');
+      if (fullName) lines.push(`Nama: ${fullName}`);
+      if (delivery.phone) lines.push(`No. HP: ${delivery.phone}`);
+      const addrParts = [delivery.address, delivery.apartment, delivery.city, delivery.province, delivery.postalCode, delivery.country].filter(Boolean);
+      if (addrParts.length > 0) lines.push(`Alamat: ${addrParts.join(', ')}`);
+    }
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
   if (payNowBtn) {
     payNowBtn.addEventListener('click', async () => {
       if (checkoutItems.length === 0) return;
 
-      if (!fields.address.value.trim() || !fields.city.value.trim() || !fields.phone.value.trim()) {
-        window.SIRNA_UI.showToast('please complete your delivery address & phone');
-        fields.address.focus();
-        return;
-      }
+      const paymentRadio = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentRadio ? paymentRadio.value : 'qris';
 
       const deliveryPayload = {
         country: fields.country.value,
@@ -230,8 +277,57 @@
         phone: fields.phone.value.trim()
       };
 
-      const paymentRadio = document.querySelector('input[name="paymentMethod"]:checked');
-      const paymentMethod = paymentRadio ? paymentRadio.value : 'qris';
+      const subtotal = getSubtotal();
+      const shippingCost = getShippingCost();
+      const total = Math.max(0, subtotal - discountAmount + shippingCost);
+
+      // Payment via WhatsApp: open wa.me directly with pre-filled order details & save order
+      if (paymentMethod === 'whatsapp') {
+        const waUrl = buildWhatsAppUrl(deliveryPayload, shippingCost, total);
+        const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!waWin) {
+          window.location.href = waUrl;
+        }
+
+        if (useSupabase) {
+          try {
+            if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress && deliveryPayload.address) {
+              await sb.saveAddress(activeUser.id, deliveryPayload);
+            }
+            await sb.createOrder(
+              activeUser ? activeUser.id : null,
+              {
+                shippingMethod: selectedShippingId,
+                paymentMethod: 'whatsapp',
+                subtotal,
+                discount: discountAmount,
+                shippingCost,
+                total,
+                deliveryAddress: deliveryPayload
+              },
+              checkoutItems
+            );
+          } catch (err) {
+            console.warn('[sirna] whatsapp order sync skipped:', err);
+          }
+          const latest = store.load();
+          if (latest.instantCheckoutItem) {
+            latest.instantCheckoutItem = null;
+          } else {
+            latest.cart = [];
+          }
+          store.save(latest);
+        } else {
+          store.placeOrder(checkoutItems);
+        }
+        return;
+      }
+
+      if (!fields.address.value.trim() || !fields.city.value.trim() || !fields.phone.value.trim()) {
+        window.SIRNA_UI.showToast('please complete your delivery address & phone');
+        fields.address.focus();
+        return;
+      }
 
       if (useSupabase) {
         const originalHtml = payNowBtn.innerHTML;
@@ -242,10 +338,6 @@
           if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress) {
             await sb.saveAddress(activeUser.id, deliveryPayload);
           }
-
-          const subtotal = getSubtotal();
-          const shippingCost = getShippingCost();
-          const total = Math.max(0, subtotal - discountAmount + shippingCost);
 
           await sb.createOrder(
             activeUser ? activeUser.id : null,
