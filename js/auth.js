@@ -1,26 +1,93 @@
 /* =========================================================
    SIRNA. — Authentication Controller (Login / Register / Reset)
-   Connected to Supabase Auth with automatic local fallback
+   Strict account verification via Supabase Auth (and strict local fallback)
    ========================================================= */
 
 (() => {
   window.SIRNA_UI.mountShell({ navbar: true, chat: false });
 
   const sb = window.SIRNA_SUPABASE;
+  const useSupabase = Boolean(sb && sb.isConfigured && sb.client);
+
   const signInView = document.getElementById('signInView');
   const createAccountView = document.getElementById('createAccountView');
   const resetModal = document.getElementById('resetPasswordModal');
+  const recoveryModal = document.getElementById('recoveryPasswordModal');
 
-  // If already logged in with Supabase, go straight to account dashboard
-  if (sb && sb.isConfigured) {
-    sb.getSession().then((session) => {
-      if (session && session.user) {
-        window.location.href = 'account.html';
+  const signInErrorEl = document.getElementById('signInError');
+  const registerErrorEl = document.getElementById('registerError');
+  const resetErrorEl = document.getElementById('resetError');
+  const recoveryErrorEl = document.getElementById('recoveryError');
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function showFormError(el, message, invalidInput) {
+    if (el) {
+      el.textContent = message;
+      el.classList.add('is-visible');
+    }
+    if (invalidInput) {
+      const box = invalidInput.closest('.field-box');
+      if (box) box.classList.add('is-invalid');
+      invalidInput.focus();
+    }
+  }
+
+  function clearFormError(el, formEl) {
+    if (el) {
+      el.textContent = '';
+      el.classList.remove('is-visible');
+    }
+    if (formEl) {
+      formEl.querySelectorAll('.field-box.is-invalid').forEach((b) => b.classList.remove('is-invalid'));
+    }
+  }
+
+  function normalizeSupabaseError(errMessage) {
+    const lower = (errMessage || '').toLowerCase();
+    if (lower.includes('invalid login credentials')) {
+      return 'account not found or incorrect password. please create an account first.';
+    }
+    if (lower.includes('email not confirmed')) {
+      return 'please confirm your email address before signing in.';
+    }
+    if (lower.includes('user already registered') || lower.includes('already been registered')) {
+      return 'this email is already registered. please sign in.';
+    }
+    if (lower.includes('rate limit') || lower.includes('too many requests')) {
+      return 'too many attempts. please wait a moment and try again.';
+    }
+    if (lower.includes('weak password') || lower.includes('at least 6')) {
+      return 'password must be at least 6 characters.';
+    }
+    return lower || 'something went wrong. please try again.';
+  }
+
+  // Handle existing Supabase session OR password recovery redirect link
+  if (useSupabase) {
+    const isRecoveryUrl =
+      window.location.hash.includes('type=recovery') ||
+      new URLSearchParams(window.location.search).get('type') === 'recovery';
+
+    sb.client.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' && recoveryModal) {
+        recoveryModal.classList.add('is-open');
+        if (window.SIRNA_EFFECTS) window.SIRNA_EFFECTS.stopScroll();
       }
     });
+
+    if (!isRecoveryUrl) {
+      sb.getSession().then((session) => {
+        if (session && session.user) {
+          window.location.href = 'account.html';
+        }
+      });
+    }
   }
 
   function switchAuthView(fromEl, toEl) {
+    clearFormError(signInErrorEl, signInForm);
+    clearFormError(registerErrorEl, createForm);
     fromEl.classList.remove('is-active');
     toEl.querySelectorAll('.text-reveal').forEach((el) => el.classList.remove('is-revealed'));
     toEl.classList.add('is-active');
@@ -58,117 +125,158 @@
     }
   }
 
-  // Sign In Form
+  // Clear inline errors automatically as user edits inputs
   const signInForm = document.getElementById('signInForm');
+  const createForm = document.getElementById('createAccountForm');
+  const resetForm = document.getElementById('resetPasswordForm');
+  const recoveryForm = document.getElementById('recoveryPasswordForm');
+
+  signInForm.addEventListener('input', () => clearFormError(signInErrorEl, signInForm));
+  createForm.addEventListener('input', () => clearFormError(registerErrorEl, createForm));
+  resetForm.addEventListener('input', () => clearFormError(resetErrorEl, resetForm));
+  if (recoveryForm) {
+    recoveryForm.addEventListener('input', () => clearFormError(recoveryErrorEl, recoveryForm));
+  }
+
+  // ================= SIGN IN =================
   const signInSubmitBtn = document.getElementById('signInSubmitBtn');
   signInForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    if (!email || !password) {
-      window.SIRNA_UI.showToast('please enter your email and password');
+    clearFormError(signInErrorEl, signInForm);
+
+    const emailInput = document.getElementById('loginEmail');
+    const passwordInput = document.getElementById('loginPassword');
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+
+    if (!email || !emailRegex.test(email)) {
+      showFormError(signInErrorEl, 'please enter a valid email address.', emailInput);
+      return;
+    }
+    if (!password) {
+      showFormError(signInErrorEl, 'please enter your password.', passwordInput);
       return;
     }
 
-    if (sb && sb.isConfigured) {
+    if (useSupabase) {
       setLoading(signInSubmitBtn, true);
       try {
-        const { error } = await sb.signIn(email, password);
-        if (error) {
+        const { data, error } = await sb.signIn(email, password);
+        if (error || !data || !data.session) {
           setLoading(signInSubmitBtn, false);
-          window.SIRNA_UI.showToast(error.message.toLowerCase());
+          const msg = normalizeSupabaseError(error ? error.message : 'invalid login credentials');
+          showFormError(signInErrorEl, msg, passwordInput);
+          window.SIRNA_UI.showToast(msg);
           return;
         }
         window.location.href = 'account.html';
       } catch (err) {
         setLoading(signInSubmitBtn, false);
-        window.SIRNA_UI.showToast('unable to sign in. please try again.');
+        showFormError(signInErrorEl, 'unable to connect to auth server. please try again.');
       }
       return;
     }
 
-    // Local fallback when Supabase key is not configured yet
-    const existing = window.SIRNA_STORE.load().user;
-    const derivedName = email.split('@')[0].replace(/[._-]+/g, ' ');
-    const parts = derivedName.split(' ').filter(Boolean);
-    const firstName = existing.firstName || (parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : 'member');
-    const lastName = existing.lastName || (parts[1] ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1) : '');
-
+    // Strict local fallback — rejects unregistered accounts or wrong passwords
     window.SIRNA_UI.runButtonLoading(signInSubmitBtn, () => {
-      window.SIRNA_STORE.updateUser({
-        isLoggedIn: true,
-        firstName,
-        lastName,
-        email,
-        passwordMasked: '*'.repeat(Math.max(8, password.length))
-      });
+      const result = window.SIRNA_STORE.authenticateLocalAccount(email, password);
+      if (result.error) {
+        showFormError(signInErrorEl, result.error, passwordInput);
+        window.SIRNA_UI.showToast(result.error);
+        return;
+      }
       window.location.href = 'account.html';
     });
   });
 
-  // Create Account Form
-  const createForm = document.getElementById('createAccountForm');
+  // ================= CREATE ACCOUNT (REGISTER) =================
   const createSubmitBtn = document.getElementById('createSubmitBtn');
   createForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const firstName = document.getElementById('regFirstName').value.trim();
-    const lastName = document.getElementById('regLastName').value.trim();
-    const email = document.getElementById('regEmail').value.trim();
-    const password = document.getElementById('regPassword').value;
+    clearFormError(registerErrorEl, createForm);
 
-    if (!firstName || !lastName || !email || !password) {
-      window.SIRNA_UI.showToast('please fill in all required fields');
+    const firstInput = document.getElementById('regFirstName');
+    const lastInput = document.getElementById('regLastName');
+    const emailInput = document.getElementById('regEmail');
+    const passwordInput = document.getElementById('regPassword');
+
+    const firstName = firstInput.value.trim();
+    const lastName = lastInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+
+    if (!firstName) {
+      showFormError(registerErrorEl, 'please enter your first name.', firstInput);
       return;
     }
-
+    if (!lastName) {
+      showFormError(registerErrorEl, 'please enter your last name.', lastInput);
+      return;
+    }
+    if (!email || !emailRegex.test(email)) {
+      showFormError(registerErrorEl, 'please enter a valid email address.', emailInput);
+      return;
+    }
     if (password.length < 6) {
-      window.SIRNA_UI.showToast('password must be at least 6 characters');
+      showFormError(registerErrorEl, 'password must be at least 6 characters.', passwordInput);
       return;
     }
 
-    if (sb && sb.isConfigured) {
+    if (useSupabase) {
       setLoading(createSubmitBtn, true);
       try {
         const { data, error } = await sb.signUp(email, password, firstName, lastName);
         if (error) {
           setLoading(createSubmitBtn, false);
-          window.SIRNA_UI.showToast(error.message.toLowerCase());
+          const msg = normalizeSupabaseError(error.message);
+          showFormError(registerErrorEl, msg, emailInput);
+          window.SIRNA_UI.showToast(msg);
           return;
         }
+
+        // Supabase returns empty identities array when email is already registered with Confirm Email enabled
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setLoading(createSubmitBtn, false);
+          const msg = 'this email is already registered. please sign in.';
+          showFormError(registerErrorEl, msg, emailInput);
+          window.SIRNA_UI.showToast(msg);
+          return;
+        }
+
         if (data && data.session) {
           window.location.href = 'account.html';
         } else {
           setLoading(createSubmitBtn, false);
           window.SIRNA_UI.showToast('account created! check your email to confirm.');
+          document.getElementById('loginEmail').value = email;
           switchAuthView(createAccountView, signInView);
         }
       } catch (err) {
         setLoading(createSubmitBtn, false);
-        window.SIRNA_UI.showToast('unable to create account. please try again.');
+        showFormError(registerErrorEl, 'unable to create account. please try again.');
       }
       return;
     }
 
-    // Local fallback
+    // Strict local fallback — rejects duplicate email
     window.SIRNA_UI.runButtonLoading(createSubmitBtn, () => {
-      window.SIRNA_STORE.updateUser({
-        isLoggedIn: true,
-        firstName,
-        lastName,
-        email,
-        passwordMasked: '*'.repeat(Math.max(8, password.length))
-      });
+      const result = window.SIRNA_STORE.registerLocalAccount({ firstName, lastName, email, password });
+      if (result.error) {
+        showFormError(registerErrorEl, result.error, emailInput);
+        window.SIRNA_UI.showToast(result.error);
+        return;
+      }
       window.location.href = 'account.html';
     });
   });
 
-  // Forgot Password Modal
+  // ================= FORGOT PASSWORD MODAL =================
   const forgotBtn = document.getElementById('forgotPasswordBtn');
   const closeResetBtn = document.getElementById('closeResetModal');
-  const resetForm = document.getElementById('resetPasswordForm');
   const resetSubmitBtn = document.getElementById('sendResetLinkBtn');
 
   forgotBtn.addEventListener('click', () => {
+    clearFormError(resetErrorEl, resetForm);
     const currentEmail = document.getElementById('loginEmail').value.trim();
     document.getElementById('resetEmail').value = currentEmail;
     resetModal.classList.add('is-open');
@@ -187,37 +295,105 @@
 
   resetForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) {
-      window.SIRNA_UI.showToast('please enter your email address');
+    clearFormError(resetErrorEl, resetForm);
+    const emailInput = document.getElementById('resetEmail');
+    const email = emailInput.value.trim().toLowerCase();
+
+    if (!email || !emailRegex.test(email)) {
+      showFormError(resetErrorEl, 'please enter a valid email address.', emailInput);
       return;
     }
 
-    if (sb && sb.isConfigured) {
+    if (useSupabase) {
       setLoading(resetSubmitBtn, true);
       try {
         const { error } = await sb.resetPassword(email);
         setLoading(resetSubmitBtn, false);
         if (error) {
-          window.SIRNA_UI.showToast(error.message.toLowerCase());
+          const msg = normalizeSupabaseError(error.message);
+          showFormError(resetErrorEl, msg, emailInput);
           return;
         }
         closeReset();
         window.SIRNA_UI.showToast('reset link sent!');
       } catch (err) {
         setLoading(resetSubmitBtn, false);
-        window.SIRNA_UI.showToast('failed to send reset link.');
+        showFormError(resetErrorEl, 'failed to send reset link.');
       }
       return;
     }
 
     window.SIRNA_UI.runButtonLoading(resetSubmitBtn, () => {
+      if (!window.SIRNA_STORE.hasLocalAccount(email)) {
+        showFormError(resetErrorEl, 'no account found with this email.', emailInput);
+        return;
+      }
       closeReset();
       window.SIRNA_UI.showToast('reset link sent!');
-    }, 700);
+    }, 650);
   });
 
+  // ================= PASSWORD RECOVERY COMPLETION MODAL =================
+  const closeRecoveryBtn = document.getElementById('closeRecoveryModal');
+  const saveRecoveryBtn = document.getElementById('saveRecoveryBtn');
+
+  function closeRecovery() {
+    if (!recoveryModal) return;
+    recoveryModal.classList.remove('is-open');
+    if (window.SIRNA_EFFECTS) window.SIRNA_EFFECTS.startScroll();
+  }
+
+  if (closeRecoveryBtn) closeRecoveryBtn.addEventListener('click', closeRecovery);
+  if (recoveryModal) {
+    recoveryModal.addEventListener('click', (e) => {
+      if (e.target === recoveryModal) closeRecovery();
+    });
+  }
+
+  if (recoveryForm && saveRecoveryBtn) {
+    recoveryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFormError(recoveryErrorEl, recoveryForm);
+      const p1Input = document.getElementById('recoveryNewPassword');
+      const p2Input = document.getElementById('recoveryConfirmPassword');
+      const p1 = p1Input.value;
+      const p2 = p2Input.value;
+
+      if (p1.length < 6) {
+        showFormError(recoveryErrorEl, 'password must be at least 6 characters.', p1Input);
+        return;
+      }
+      if (p1 !== p2) {
+        showFormError(recoveryErrorEl, 'passwords do not match.', p2Input);
+        return;
+      }
+
+      if (useSupabase) {
+        setLoading(saveRecoveryBtn, true);
+        try {
+          const { error } = await sb.updatePassword(p1);
+          setLoading(saveRecoveryBtn, false);
+          if (error) {
+            showFormError(recoveryErrorEl, normalizeSupabaseError(error.message));
+            return;
+          }
+          closeRecovery();
+          window.SIRNA_UI.showToast('password updated! signing you in...');
+          setTimeout(() => {
+            window.location.href = 'account.html';
+          }, 800);
+        } catch (err) {
+          setLoading(saveRecoveryBtn, false);
+          showFormError(recoveryErrorEl, 'failed to update password.');
+        }
+      }
+    });
+  }
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeReset();
+    if (e.key === 'Escape') {
+      closeReset();
+      closeRecovery();
+    }
   });
 })();

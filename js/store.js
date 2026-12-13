@@ -12,6 +12,7 @@ window.SIRNA_STORE = (() => {
       cart: [],
       instantCheckoutItem: null,
       user: Object.assign({}, data.defaultUser),
+      accounts: [],
       addresses: [],
       orders: [],
       searchTags: data.defaultSearchTags.slice()
@@ -143,6 +144,60 @@ window.SIRNA_STORE = (() => {
     return state.user;
   }
 
+  function registerLocalAccount({ firstName, lastName, email, password }) {
+    const state = load();
+    const normalized = email.trim().toLowerCase();
+    const accounts = state.accounts || [];
+    if (accounts.some((acc) => acc.email === normalized)) {
+      return { error: 'this email is already registered. please sign in.' };
+    }
+    const newAccount = {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: normalized,
+      password
+    };
+    accounts.push(newAccount);
+    state.accounts = accounts;
+    state.user = {
+      isLoggedIn: true,
+      firstName: newAccount.firstName,
+      lastName: newAccount.lastName,
+      email: newAccount.email,
+      passwordMasked: '*'.repeat(Math.max(8, password.length))
+    };
+    save(state);
+    return { user: state.user };
+  }
+
+  function authenticateLocalAccount(email, password) {
+    const state = load();
+    const normalized = email.trim().toLowerCase();
+    const accounts = state.accounts || [];
+    const found = accounts.find((acc) => acc.email === normalized);
+    if (!found) {
+      return { error: 'account not found. please create an account first.' };
+    }
+    if (found.password !== password) {
+      return { error: 'incorrect password. please try again.' };
+    }
+    state.user = {
+      isLoggedIn: true,
+      firstName: found.firstName,
+      lastName: found.lastName,
+      email: found.email,
+      passwordMasked: '*'.repeat(Math.max(8, password.length))
+    };
+    save(state);
+    return { user: state.user };
+  }
+
+  function hasLocalAccount(email) {
+    const state = load();
+    const normalized = email.trim().toLowerCase();
+    return (state.accounts || []).some((acc) => acc.email === normalized);
+  }
+
   function saveAddress(addressObj) {
     const state = load();
     if (addressObj.id) {
@@ -195,6 +250,9 @@ window.SIRNA_STORE = (() => {
     clearInstantCheckout,
     placeOrder,
     updateUser,
+    registerLocalAccount,
+    authenticateLocalAccount,
+    hasLocalAccount,
     saveAddress,
     setDefaultAddress,
     removeSearchTag,

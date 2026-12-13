@@ -10,11 +10,11 @@ window.SIRNA_SUPABASE = (() => {
 
   const isConfigured =
     typeof window.supabase !== 'undefined' &&
-    Boolean(SUPABASE_URL) &&
-    !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
-    Boolean(SUPABASE_ANON_KEY) &&
-    !SUPABASE_ANON_KEY.includes('sb_publishable_UcZbONKpXOOAZWm6fEhMig_JIk-zJzw') &&
-    !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+    /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL.trim()) &&
+    typeof SUPABASE_ANON_KEY === 'string' &&
+    SUPABASE_ANON_KEY.trim().length > 20 &&
+    !SUPABASE_ANON_KEY.includes('PASTE_YOUR') &&
+    !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
 
   const client = isConfigured
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -41,7 +41,16 @@ window.SIRNA_SUPABASE = (() => {
     });
 
     if (!res.error && res.data && res.data.user && res.data.session) {
-      await upsertProfile(res.data.user.id, firstName, lastName, email);
+      try {
+        await client.from('profiles').upsert({
+          id: res.data.user.id,
+          first_name: firstName,
+          last_name: lastName,
+          email
+        });
+      } catch (e) {
+        // Profile will be synced automatically on first account.html load
+      }
     }
     return res;
   }

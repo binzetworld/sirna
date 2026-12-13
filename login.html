@@ -37,6 +37,8 @@
             <button type="button" class="auth-forgot-link" id="forgotPasswordBtn">forgot password</button>
           </div>
 
+          <p class="auth-error" id="signInError" role="alert" aria-live="polite"></p>
+
           <div class="auth-actions">
             <button type="submit" class="btn-solid btn-full" id="signInSubmitBtn">sign in</button>
             <button type="button" class="btn-outline btn-full" id="showCreateAccountBtn">create account</button>
@@ -66,10 +68,12 @@
           </div>
 
           <div class="field-box">
-            <input type="password" id="regPassword" placeholder=" " required />
-            <label for="regPassword" class="field-label">password</label>
+            <input type="password" id="regPassword" placeholder=" " required minlength="6" autocomplete="new-password" />
+            <label for="regPassword" class="field-label">password (min. 6 characters)</label>
             <button type="button" class="field-trailing" data-toggle-password="regPassword">show</button>
           </div>
+
+          <p class="auth-error" id="registerError" role="alert" aria-live="polite"></p>
 
           <div class="auth-actions">
             <button type="submit" class="btn-solid btn-full" id="createSubmitBtn">create</button>
@@ -94,8 +98,33 @@
           <input type="email" id="resetEmail" placeholder=" " required />
           <label for="resetEmail" class="field-label">email address</label>
         </div>
+        <p class="auth-error" id="resetError" role="alert" aria-live="polite"></p>
         <div class="modal-submit-wrap">
           <button type="submit" class="btn-solid btn-full" id="sendResetLinkBtn">send reset link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Set New Password Modal (opened when returning from Supabase recovery email) -->
+  <div class="modal-backdrop" id="recoveryPasswordModal" role="dialog" aria-modal="true" aria-labelledby="recoveryModalTitle">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" id="closeRecoveryModal" aria-label="Close set new password">&times;</button>
+      <h2 class="modal-title" id="recoveryModalTitle">set new password</h2>
+      <form class="modal-form-stack" id="recoveryPasswordForm">
+        <div class="field-box field-box--white">
+          <input type="password" id="recoveryNewPassword" placeholder=" " required minlength="6" autocomplete="new-password" />
+          <label for="recoveryNewPassword" class="field-label">new password (min. 6 characters)</label>
+          <button type="button" class="field-trailing" data-toggle-password="recoveryNewPassword">show</button>
+        </div>
+        <div class="field-box field-box--white">
+          <input type="password" id="recoveryConfirmPassword" placeholder=" " required minlength="6" autocomplete="new-password" />
+          <label for="recoveryConfirmPassword" class="field-label">retype new password</label>
+          <button type="button" class="field-trailing" data-toggle-password="recoveryConfirmPassword">show</button>
+        </div>
+        <p class="auth-error" id="recoveryError" role="alert" aria-live="polite"></p>
+        <div class="modal-submit-wrap">
+          <button type="submit" class="btn-solid btn-full" id="saveRecoveryBtn">update password</button>
         </div>
       </form>
     </div>
