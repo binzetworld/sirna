@@ -430,3 +430,220 @@
     font-size: 20px;
   }
 }
+
+/* ================= QRIS PAYMENT MODAL ================= */
+.qris-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background-color: rgba(17, 17, 17, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-out-expo), visibility 0.28s ease;
+}
+
+.qris-modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.qris-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  padding: 24px;
+  transform: translateY(14px);
+  transition: transform 0.32s var(--ease-out-expo);
+}
+
+.qris-modal-backdrop.is-open .qris-modal {
+  transform: translateY(0);
+}
+
+.qris-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.qris-modal-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.qris-modal-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.qris-modal-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.qris-modal-close:hover {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.qris-amount-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background-color: #FFFFFF;
+  margin-bottom: 16px;
+}
+
+.qris-amount-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.qris-amount-value {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.qris-timer-wrap {
+  text-align: right;
+}
+
+.qris-timer-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.qris-image-wrap {
+  border: 1px solid var(--border);
+  background-color: #FFFFFF;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.qris-modal-img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+
+.qris-instructions {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.qris-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qris-btn-confirm {
+  width: 100%;
+  height: 46px;
+  background-color: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.24s var(--ease-out-expo), color 0.24s var(--ease-out-expo);
+}
+
+.qris-btn-confirm:hover:not(:disabled) {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.qris-btn-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qris-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.qris-btn-outline {
+  height: 42px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: background-color 0.24s var(--ease-out-expo), color 0.24s var(--ease-out-expo);
+}
+
+.qris-btn-outline:hover {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+@media (max-width: 540px) {
+  .qris-modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .qris-modal {
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 90dvh;
+  }
+
+  .qris-modal-img {
+    max-width: 220px;
+  }
+
+  .qris-amount-value {
+    font-size: 16px;
+  }
+}

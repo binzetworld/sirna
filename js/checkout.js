@@ -213,8 +213,14 @@
   function updatePayButtonLabel() {
     if (!payNowBtn) return;
     const selected = document.querySelector('input[name="paymentMethod"]:checked');
-    const isWA = selected && selected.value === 'whatsapp';
-    payNowBtn.textContent = isWA ? 'Pay via WhatsApp' : 'Pay now';
+    const val = selected ? selected.value : 'qris';
+    if (val === 'whatsapp') {
+      payNowBtn.textContent = 'Pay via WhatsApp';
+    } else if (val === 'qris') {
+      payNowBtn.textContent = 'Pay with QRIS';
+    } else {
+      payNowBtn.textContent = 'Pay now';
+    }
   }
 
   document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
@@ -222,7 +228,7 @@
   });
   updatePayButtonLabel();
 
-  function buildWhatsAppUrl(delivery, shippingCost, total) {
+  function buildWhatsAppUrl(delivery, shippingCost, total, introText) {
     const methodObj = data.shippingMethods.find((m) => m.id === selectedShippingId);
     const shippingName = methodObj ? methodObj.label : selectedShippingId;
     const itemLines = checkoutItems
@@ -233,7 +239,7 @@
       .join('\n');
 
     const lines = [
-      'Halo sirna., saya ingin melakukan pemesanan:',
+      introText || 'Halo sirna., saya ingin melakukan pemesanan:',
       '',
       itemLines,
       '',
@@ -256,6 +262,183 @@
     }
 
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  async function finalizeOrder(paymentMethod, deliveryPayload, subtotal, shippingCost, total, triggerBtn, successMsg) {
+    const toastMessage = successMsg || 'order placed successfully!';
+
+    if (useSupabase) {
+      const originalHtml = triggerBtn ? triggerBtn.innerHTML : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '<img src="icons/arrow loading.svg" alt="loading" class="btn-loading-arrow" />';
+      }
+
+      try {
+        if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress && deliveryPayload.address) {
+          await sb.saveAddress(activeUser.id, deliveryPayload);
+        }
+
+        await sb.createOrder(
+          activeUser ? activeUser.id : null,
+          {
+            shippingMethod: selectedShippingId,
+            paymentMethod,
+            subtotal,
+            discount: discountAmount,
+            shippingCost,
+            total,
+            deliveryAddress: deliveryPayload
+          },
+          checkoutItems
+        );
+
+        const latest = store.load();
+        if (latest.instantCheckoutItem) {
+          latest.instantCheckoutItem = null;
+        } else {
+          latest.cart = [];
+        }
+        store.save(latest);
+
+        closeQrisModal();
+        window.SIRNA_UI.showToast(toastMessage);
+        setTimeout(() => {
+          window.location.href = activeUser ? 'account.html#orders' : 'home.html';
+        }, 700);
+      } catch (err) {
+        if (triggerBtn) {
+          triggerBtn.innerHTML = originalHtml;
+          triggerBtn.disabled = false;
+        }
+        window.SIRNA_UI.showToast('order failed. please try again.');
+      }
+      return;
+    }
+
+    // Local fallback when Supabase key is not configured
+    if (useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress && deliveryPayload.address) {
+      store.saveAddress(deliveryPayload);
+    }
+
+    window.SIRNA_UI.runButtonLoading(triggerBtn || payNowBtn, () => {
+      store.placeOrder(checkoutItems);
+      closeQrisModal();
+      window.SIRNA_UI.showToast(toastMessage);
+      setTimeout(() => {
+        const currentUser = store.load().user;
+        window.location.href = currentUser && currentUser.isLoggedIn ? 'account.html#orders' : 'home.html';
+      }, 700);
+    }, 800);
+  }
+
+  /* ---------- QRIS Payment Modal Controller ---------- */
+  const qrisModal = document.getElementById('qrisModal');
+  const qrisModalClose = document.getElementById('qrisModalClose');
+  const qrisTotalAmount = document.getElementById('qrisTotalAmount');
+  const qrisCountdown = document.getElementById('qrisCountdown');
+  const qrisConfirmBtn = document.getElementById('qrisConfirmBtn');
+  const qrisWaProofBtn = document.getElementById('qrisWaProofBtn');
+
+  let qrisTimerId = null;
+  let pendingQrisOrder = null;
+
+  function formatTimer(seconds) {
+    const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const secs = String(seconds % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function closeQrisModal() {
+    if (!qrisModal || !qrisModal.classList.contains('is-open')) return;
+    qrisModal.classList.remove('is-open');
+    qrisModal.setAttribute('aria-hidden', 'true');
+    if (qrisTimerId) {
+      clearInterval(qrisTimerId);
+      qrisTimerId = null;
+    }
+    if (window.SIRNA_EFFECTS && window.SIRNA_EFFECTS.startScroll) {
+      window.SIRNA_EFFECTS.startScroll();
+    }
+  }
+
+  function openQrisModal(orderData) {
+    if (!qrisModal) return;
+    pendingQrisOrder = orderData;
+
+    if (qrisTotalAmount) {
+      qrisTotalAmount.textContent = store.formatIDR(orderData.total);
+    }
+    if (qrisWaProofBtn) {
+      qrisWaProofBtn.href = buildWhatsAppUrl(
+        orderData.deliveryPayload,
+        orderData.shippingCost,
+        orderData.total,
+        'Halo sirna., saya sudah melakukan pembayaran via QRIS (binzetstudio). Berikut detail pesanan saya:'
+      );
+    }
+    if (qrisConfirmBtn) {
+      qrisConfirmBtn.disabled = false;
+      qrisConfirmBtn.textContent = 'I have paid — Confirm Order';
+    }
+
+    let remainingSeconds = 15 * 60;
+    if (qrisCountdown) {
+      qrisCountdown.textContent = formatTimer(remainingSeconds);
+    }
+    if (qrisTimerId) clearInterval(qrisTimerId);
+    qrisTimerId = setInterval(() => {
+      remainingSeconds -= 1;
+      if (remainingSeconds <= 0) {
+        clearInterval(qrisTimerId);
+        qrisTimerId = null;
+        if (qrisCountdown) qrisCountdown.textContent = '00:00';
+        window.SIRNA_UI.showToast('QRIS session expired. Please reopen to pay.');
+        closeQrisModal();
+        return;
+      }
+      if (qrisCountdown) {
+        qrisCountdown.textContent = formatTimer(remainingSeconds);
+      }
+    }, 1000);
+
+    qrisModal.classList.add('is-open');
+    qrisModal.setAttribute('aria-hidden', 'false');
+    if (window.SIRNA_EFFECTS && window.SIRNA_EFFECTS.stopScroll) {
+      window.SIRNA_EFFECTS.stopScroll();
+    }
+  }
+
+  if (qrisModalClose) {
+    qrisModalClose.addEventListener('click', closeQrisModal);
+  }
+
+  if (qrisModal) {
+    qrisModal.addEventListener('click', (e) => {
+      if (e.target === qrisModal) closeQrisModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && qrisModal && qrisModal.classList.contains('is-open')) {
+      closeQrisModal();
+    }
+  });
+
+  if (qrisConfirmBtn) {
+    qrisConfirmBtn.addEventListener('click', async () => {
+      if (!pendingQrisOrder) return;
+      const { deliveryPayload, subtotal, shippingCost, total } = pendingQrisOrder;
+      await finalizeOrder(
+        'qris',
+        deliveryPayload,
+        subtotal,
+        shippingCost,
+        total,
+        qrisConfirmBtn,
+        'QRIS payment confirmed! Order placed.'
+      );
+    });
   }
 
   if (payNowBtn) {
@@ -329,64 +512,13 @@
         return;
       }
 
-      if (useSupabase) {
-        const originalHtml = payNowBtn.innerHTML;
-        payNowBtn.disabled = true;
-        payNowBtn.innerHTML = '<img src="icons/arrow loading.svg" alt="loading" class="btn-loading-arrow" />';
-
-        try {
-          if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress) {
-            await sb.saveAddress(activeUser.id, deliveryPayload);
-          }
-
-          await sb.createOrder(
-            activeUser ? activeUser.id : null,
-            {
-              shippingMethod: selectedShippingId,
-              paymentMethod,
-              subtotal,
-              discount: discountAmount,
-              shippingCost,
-              total,
-              deliveryAddress: deliveryPayload
-            },
-            checkoutItems
-          );
-
-          // Clear local cart / instant buy after DB order succeeds
-          const latest = store.load();
-          if (latest.instantCheckoutItem) {
-            latest.instantCheckoutItem = null;
-          } else {
-            latest.cart = [];
-          }
-          store.save(latest);
-
-          window.SIRNA_UI.showToast('order placed successfully!');
-          setTimeout(() => {
-            window.location.href = activeUser ? 'account.html#orders' : 'home.html';
-          }, 700);
-        } catch (err) {
-          payNowBtn.innerHTML = originalHtml;
-          payNowBtn.disabled = false;
-          window.SIRNA_UI.showToast('order failed. please try again.');
-        }
+      // Payment via QRIS: open QRIS modal with binzetstudio QR code
+      if (paymentMethod === 'qris') {
+        openQrisModal({ deliveryPayload, subtotal, shippingCost, total });
         return;
       }
 
-      // Local fallback when Supabase key is not configured yet
-      if (useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress) {
-        store.saveAddress(deliveryPayload);
-      }
-
-      window.SIRNA_UI.runButtonLoading(payNowBtn, () => {
-        store.placeOrder(checkoutItems);
-        window.SIRNA_UI.showToast('order placed successfully!');
-        setTimeout(() => {
-          const currentUser = store.load().user;
-          window.location.href = currentUser && currentUser.isLoggedIn ? 'account.html#orders' : 'home.html';
-        }, 700);
-      }, 800);
+      await finalizeOrder(paymentMethod, deliveryPayload, subtotal, shippingCost, total, payNowBtn);
     });
   }
 

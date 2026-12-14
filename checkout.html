@@ -227,6 +227,46 @@
     </div>
   </main>
 
+  <!-- QRIS Payment Modal -->
+  <div class="qris-modal-backdrop" id="qrisModal" role="dialog" aria-modal="true" aria-labelledby="qrisModalTitle" aria-hidden="true">
+    <div class="qris-modal">
+      <div class="qris-modal-header">
+        <div>
+          <h2 class="qris-modal-title" id="qrisModalTitle">QRIS Payment</h2>
+          <p class="qris-modal-sub">Merchant: binzetstudio</p>
+        </div>
+        <button type="button" class="qris-modal-close" id="qrisModalClose" aria-label="Close QRIS modal">&times;</button>
+      </div>
+
+      <div class="qris-amount-bar">
+        <div>
+          <span class="qris-amount-label">Total Payment</span>
+          <strong class="qris-amount-value" id="qrisTotalAmount">IDR 0</strong>
+        </div>
+        <div class="qris-timer-wrap">
+          <span class="qris-amount-label">Expires in</span>
+          <strong class="qris-timer-value" id="qrisCountdown">15:00</strong>
+        </div>
+      </div>
+
+      <div class="qris-image-wrap">
+        <img src="images/qris.jpeg" alt="QRIS binzetstudio" class="qris-modal-img" />
+      </div>
+
+      <p class="qris-instructions">
+        Scan this QR code using any QRIS app (GoPay, OVO, DANA, ShopeePay, or Mobile Banking) and transfer the exact total shown above.
+      </p>
+
+      <div class="qris-actions">
+        <button type="button" class="qris-btn-confirm" id="qrisConfirmBtn">I have paid &mdash; Confirm Order</button>
+        <div class="qris-secondary-row">
+          <a href="images/qris.jpeg" download="sirna-qris-binzetstudio.jpeg" class="qris-btn-outline">Download QRIS</a>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="qris-btn-outline" id="qrisWaProofBtn">Send Proof via WA</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>

@@ -225,7 +225,7 @@ window.SIRNA_EFFECTS = (() => {
 
   /* ---------- 4. Protect UI Icons & Logos (Non-Product Images Only) ---------- */
   function initAssetProtection() {
-    const productImageSelector = '.product-photo-frame img, .product-photo-img';
+    const productImageSelector = '.product-photo-frame img, .product-photo-img, .qris-modal-img';
 
     document.addEventListener('contextmenu', (e) => {
       const target = e.target;
