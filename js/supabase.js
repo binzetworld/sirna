@@ -243,28 +243,40 @@ window.SIRNA_SUPABASE = (() => {
   }
 
   async function createOrder(userId, summary, items) {
-    const { data: orderData, error: orderErr } = await client
-      .from('orders')
-      .insert({
-        user_id: userId || null,
-        shipping_method: summary.shippingMethod,
-        payment_method: summary.paymentMethod,
-        subtotal: summary.subtotal,
-        discount: summary.discount,
-        shipping_cost: summary.shippingCost,
-        total: summary.total,
-        delivery_address: summary.deliveryAddress,
-        status: 'pending'
-      })
-      .select('id')
-      .single();
+    const orderRow = {
+      user_id: userId || null,
+      shipping_method: summary.shippingMethod,
+      payment_method: summary.paymentMethod,
+      subtotal: summary.subtotal,
+      discount: summary.discount,
+      shipping_cost: summary.shippingCost,
+      total: summary.total,
+      delivery_address: summary.deliveryAddress,
+      status: 'pending'
+    };
 
-    if (orderErr) throw orderErr;
+    let orderId = null;
+
+    if (userId) {
+      const { data: orderData, error: orderErr } = await client
+        .from('orders')
+        .insert(orderRow)
+        .select('id')
+        .single();
+
+      if (orderErr) throw orderErr;
+      orderId = orderData.id;
+    } else {
+      // For guest checkout, avoid .select('id') which can fail under user_id SELECT RLS
+      const { error: guestErr } = await client.from('orders').insert(orderRow);
+      if (guestErr) throw guestErr;
+      return { id: null };
+    }
 
     const itemRows = items.map((item) => {
       const product = window.SIRNA_STORE.getProductById(item.productId);
       return {
-        order_id: orderData.id,
+        order_id: orderId,
         product_id: item.productId,
         product_name: product.name,
         size: item.size,
@@ -276,7 +288,7 @@ window.SIRNA_SUPABASE = (() => {
     const { error: itemsErr } = await client.from('order_items').insert(itemRows);
     if (itemsErr) throw itemsErr;
 
-    return orderData;
+    return { id: orderId };
   }
 
   return {

@@ -122,7 +122,10 @@
 
   function renderOrders() {
     const container = document.getElementById('orderList');
-    const orders = useSupabase ? currentOrders : (store.load().orders || []);
+    const localOrders = store.load().orders || [];
+    const orders = useSupabase
+      ? (currentOrders.length > 0 ? currentOrders : localOrders)
+      : localOrders;
 
     if (orders.length === 0) {
       container.innerHTML = `<p class="order-empty">you haven't placed any orders yet.</p>`;

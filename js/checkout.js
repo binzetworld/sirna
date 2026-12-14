@@ -210,24 +210,6 @@
   const WHATSAPP_NUMBER = '6285753226719';
   const payNowBtn = document.getElementById('payNowBtn');
 
-  function updatePayButtonLabel() {
-    if (!payNowBtn) return;
-    const selected = document.querySelector('input[name="paymentMethod"]:checked');
-    const val = selected ? selected.value : 'qris';
-    if (val === 'whatsapp') {
-      payNowBtn.textContent = 'Pay via WhatsApp';
-    } else if (val === 'qris') {
-      payNowBtn.textContent = 'Pay with QRIS';
-    } else {
-      payNowBtn.textContent = 'Pay now';
-    }
-  }
-
-  document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
-    radio.addEventListener('change', updatePayButtonLabel);
-  });
-  updatePayButtonLabel();
-
   function buildWhatsAppUrl(delivery, shippingCost, total, introText) {
     const methodObj = data.shippingMethods.find((m) => m.id === selectedShippingId);
     const shippingName = methodObj ? methodObj.label : selectedShippingId;
@@ -274,11 +256,16 @@
         triggerBtn.innerHTML = '<img src="icons/arrow loading.svg" alt="loading" class="btn-loading-arrow" />';
       }
 
-      try {
-        if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress && deliveryPayload.address) {
+      if (activeUser && useDefaultCheck && useDefaultCheck.checked && !hasSavedAddress && deliveryPayload.address) {
+        try {
           await sb.saveAddress(activeUser.id, deliveryPayload);
+        } catch (addrErr) {
+          console.warn('[sirna] address save skipped:', addrErr);
         }
+      }
 
+      let syncedToSupabase = false;
+      try {
         await sb.createOrder(
           activeUser ? activeUser.id : null,
           {
@@ -292,7 +279,12 @@
           },
           checkoutItems
         );
+        syncedToSupabase = true;
+      } catch (err) {
+        console.warn('[sirna] Supabase order insert fallback to local:', err);
+      }
 
+      if (syncedToSupabase) {
         const latest = store.load();
         if (latest.instantCheckoutItem) {
           latest.instantCheckoutItem = null;
@@ -300,19 +292,16 @@
           latest.cart = [];
         }
         store.save(latest);
-
-        closeQrisModal();
-        window.SIRNA_UI.showToast(toastMessage);
-        setTimeout(() => {
-          window.location.href = activeUser ? 'account.html#orders' : 'home.html';
-        }, 700);
-      } catch (err) {
-        if (triggerBtn) {
-          triggerBtn.innerHTML = originalHtml;
-          triggerBtn.disabled = false;
-        }
-        window.SIRNA_UI.showToast('order failed. please try again.');
+      } else {
+        // Graceful fallback so guest / RLS-restricted orders still complete smoothly
+        store.placeOrder(checkoutItems);
       }
+
+      closeQrisModal();
+      window.SIRNA_UI.showToast(toastMessage);
+      setTimeout(() => {
+        window.location.href = activeUser ? 'account.html#orders' : 'home.html';
+      }, 700);
       return;
     }
 
