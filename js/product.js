@@ -248,6 +248,33 @@
     }
   });
 
+  // Keep fixed right product-info column aligned pixel-perfectly beside the gallery on desktop
+  const galleryWrapEl = document.querySelector('.product-gallery-wrap');
+  const productInfoEl = document.querySelector('.product-info');
+
+  function syncFixedProductInfo() {
+    if (!galleryWrapEl || !productInfoEl) return;
+    if (window.innerWidth <= 768) {
+      productInfoEl.style.left = '';
+      productInfoEl.style.width = '';
+      return;
+    }
+    const rect = galleryWrapEl.getBoundingClientRect();
+    const gap = window.innerWidth >= 1320
+      ? 53
+      : window.innerWidth <= 960
+        ? 28
+        : Math.round(Math.min(53, Math.max(28, window.innerWidth * 0.038)));
+    const leftPos = Math.round(rect.right + gap);
+    const availableW = Math.max(260, window.innerWidth - leftPos - 24);
+    productInfoEl.style.left = `${leftPos}px`;
+    productInfoEl.style.width = `${Math.min(400, availableW)}px`;
+  }
+
+  syncFixedProductInfo();
+  window.addEventListener('resize', syncFixedProductInfo);
+  window.addEventListener('load', syncFixedProductInfo);
+
   updateQtyUI();
   if (window.SIRNA_EFFECTS) window.SIRNA_EFFECTS.observeReveals();
 })();

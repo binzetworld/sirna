@@ -62,14 +62,13 @@
   object-fit: cover;
 }
 
-/* Right Sticky Info */
+/* Right Fixed Info (stays 100% stationary while scrolling product photos on desktop) */
 .product-info {
-  margin-left: 53px;
-  position: -webkit-sticky;
-  position: sticky;
-  top: 118px;
-  align-self: flex-start;
+  position: fixed;
+  top: 138px;
+  left: calc(max(0px, (100vw - 1440px) / 2) + 728px);
   width: 400px;
+  z-index: 10;
 }
 
 .product-title {
@@ -390,16 +389,79 @@
   line-height: 1.45;
 }
 
+/* Compact vertical rhythm on shorter laptop screens so full details fit without clipping */
+@media (min-width: 769px) and (max-height: 820px) {
+  .product-page {
+    padding-top: 112px;
+  }
+
+  .product-info {
+    top: 112px;
+  }
+
+  .product-title {
+    font-size: 28px;
+  }
+
+  .product-price-row {
+    margin-top: 4px;
+  }
+
+  .product-price {
+    font-size: 18px;
+  }
+
+  .product-form {
+    margin-top: 16px;
+  }
+
+  .size-select-btn,
+  .form-middle-slot,
+  .qty-and-chart,
+  .qty-stepper,
+  .size-dropdown-options,
+  .size-option-btn,
+  .action-buttons,
+  .btn-add-cart,
+  .btn-purchase {
+    height: 40px;
+  }
+
+  .form-middle-slot,
+  .action-buttons {
+    margin-top: 10px;
+  }
+
+  .form-feedback {
+    margin-top: 4px;
+    min-height: 12px;
+  }
+
+  .product-copy {
+    margin-top: 12px;
+  }
+
+  .copy-block + .copy-block {
+    margin-top: 14px;
+  }
+
+  .copy-heading {
+    font-size: 14.5px;
+    margin-bottom: 6px;
+  }
+
+  .copy-description,
+  .copy-list {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 1320px) {
   .product-gallery-wrap {
     margin-left: clamp(32px, 8vw, 190px);
     width: clamp(360px, 34vw, 485px);
-  }
-
-  .product-info {
-    margin-left: clamp(28px, 3.8vw, 53px);
-    width: min(400px, calc(100% - 32px));
   }
 }
 
@@ -407,14 +469,6 @@
   .product-gallery-wrap {
     margin-left: 24px;
     width: 46%;
-  }
-
-  .product-info {
-    margin-left: 28px;
-    margin-right: 24px;
-    flex: 1;
-    width: auto;
-    max-width: 400px;
   }
 
   .product-form,
@@ -520,9 +574,11 @@
 
   .product-info {
     position: static;
+    top: auto;
+    left: auto !important;
     margin: 22px 0 0 0;
     padding: 0 18px;
-    width: 100%;
+    width: 100% !important;
     max-width: none;
   }
 
