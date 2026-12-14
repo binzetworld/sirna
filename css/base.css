@@ -87,7 +87,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: 14px;
   line-height: 1.45;
   -webkit-user-select: none;

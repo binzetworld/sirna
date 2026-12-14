@@ -65,8 +65,9 @@
 /* Right Sticky Info */
 .product-info {
   margin-left: 53px;
+  position: -webkit-sticky;
   position: sticky;
-  top: 142px;
+  top: 118px;
   align-self: flex-start;
   width: 400px;
 }
